@@ -66,3 +66,12 @@ CREATE TABLE IF NOT EXISTS duskline.effects (
     FOREIGN KEY (run_id, job_id) REFERENCES duskline.jobs(run_id, id),
     FOREIGN KEY (run_id, tenant, resource) REFERENCES duskline.resources(run_id, tenant, resource)
 );
+
+-- v0.1.0 databases keep their real-clock runs and evidence.
+ALTER TABLE duskline.events ADD COLUMN IF NOT EXISTS simulated_at timestamptz;
+
+CREATE TABLE IF NOT EXISTS duskline.expiry_clocks (
+    run_id text PRIMARY KEY REFERENCES duskline.runs(id),
+    schedule text NOT NULL CHECK (schedule IN ('check_after_deadline', 'check_before_deadline')),
+    now_at timestamptz NOT NULL
+);

@@ -12,12 +12,13 @@ const (
 )
 
 type Comparison struct {
-	SchemaVersion int      `json:"schema_version"`
-	Scenario      string   `json:"scenario"`
-	Policy        string   `json:"policy"`
-	ClockSource   string   `json:"clock_source"`
-	Limitation    string   `json:"limitation"`
-	Results       []Result `json:"results"`
+	SchemaVersion      int      `json:"schema_version"`
+	Scenario           string   `json:"scenario"`
+	Policy             string   `json:"policy"`
+	ClockSource        string   `json:"clock_source"`
+	AuthorizationClock string   `json:"authorization_clock,omitempty"`
+	Limitation         string   `json:"limitation"`
+	Results            []Result `json:"results"`
 }
 
 func NewComparison(results ...Result) Comparison {
@@ -26,14 +27,15 @@ func NewComparison(results ...Result) Comparison {
 }
 
 type Result struct {
-	RunID          string    `json:"run_id"`
-	Mode           Mode      `json:"mode"`
-	ExpectedEffect bool      `json:"expected_effect"`
-	ObservedEffect *bool     `json:"observed_effect"`
-	Contract       string    `json:"contract"`
-	Policy         string    `json:"policy"`
-	Problem        string    `json:"problem,omitempty"`
-	Snapshot       *Snapshot `json:"observer_snapshot,omitempty"`
+	RunID          string         `json:"run_id"`
+	Mode           Mode           `json:"mode"`
+	ExpirySchedule ExpirySchedule `json:"expiry_schedule,omitempty"`
+	ExpectedEffect bool           `json:"expected_effect"`
+	ObservedEffect *bool          `json:"observed_effect"`
+	Contract       string         `json:"contract"`
+	Policy         string         `json:"policy"`
+	Problem        string         `json:"problem,omitempty"`
+	Snapshot       *Snapshot      `json:"observer_snapshot,omitempty"`
 }
 
 func newResult(run string, mode Mode) Result {
@@ -66,11 +68,18 @@ func (s Snapshot) effectMatches(job string, before int) bool {
 }
 
 func Evaluate(snapshot Snapshot) Result {
+	if snapshot.Expiry != nil {
+		return evaluateExpiry(snapshot)
+	}
 	result := newResult(snapshot.RunID, snapshot.Mode)
 	result.Snapshot = &snapshot
 	if err := validateTimeline(snapshot); err != nil {
 		return result.fail("verify causal timeline", err)
 	}
+	return evaluateEffect(snapshot, result)
+}
+
+func evaluateEffect(snapshot Snapshot, result Result) Result {
 	_, hasEffect := snapshot.Effects[DelayedJob]
 	if !snapshot.effectMatches(OrdinaryJob, 0) || len(snapshot.Jobs) != 2 {
 		return result.fail("verify ordinary effect and fresh denial", nil)
@@ -160,33 +169,49 @@ func validateTimeline(s Snapshot) error {
 
 func (c Comparison) Markdown() string {
 	var out strings.Builder
-	fmt.Fprintf(&out, "# Duskline · explicit revocation\n\n**Policy under review** — %s\n\n", c.Policy)
+	expiry := c.Scenario == "scheduled_expiry"
+	title := "explicit revocation"
+	if expiry {
+		title = "scheduled expiry"
+	}
+	fmt.Fprintf(&out, "# Duskline · %s\n\n**Policy under review** — %s\n\n", title, c.Policy)
 	out.WriteString("| Enforcement | Expected delayed effect | Observed delayed effect | Contract | Policy |\n| --- | --- | --- | --- | --- |\n")
 	for _, r := range c.Results {
 		observed := "inconclusive"
 		if r.ObservedEffect != nil {
 			observed = effectLabel(*r.ObservedEffect)
 		}
-		fmt.Fprintf(&out, "| %s | %s | %s | %s | %s |\n", modeLabel(r.Mode), effectLabel(r.ExpectedEffect), observed, r.Contract, r.Policy)
+		fmt.Fprintf(&out, "| %s | %s | %s | %s | %s |\n", r.label(), effectLabel(r.ExpectedEffect), observed, r.Contract, r.Policy)
 	}
-	fmt.Fprintf(&out, "\n%s\n\n**Clock** — %s. Event timestamps are sampled inside transactions. The worker release follows commit acknowledgement and an independent read of the revocation. Each predecessor identifies a causal dependency.\n", c.Limitation, c.ClockSource)
+	if expiry {
+		fmt.Fprintf(&out, "\n%s\n\n**Database clock** — %s. Event timestamps are sampled inside transactions. The observer reads committed state.\n\n**Authorization clock** — %s. A grant is valid only while authorization time is strictly before the deadline. The coordinator advances the clock from one microsecond before to the deadline and then to one microsecond after it. In the paused case it acknowledges the actual check before advancing the clock.\n", c.Limitation, c.ClockSource, c.AuthorizationClock)
+	} else {
+		fmt.Fprintf(&out, "\n%s\n\n**Clock** — %s. Event timestamps are sampled inside transactions. The worker release follows commit acknowledgement and an independent read of the revocation. Each predecessor identifies a causal dependency.\n", c.Limitation, c.ClockSource)
+	}
 	for _, r := range c.Results {
-		fmt.Fprintf(&out, "\n## %s\n\nRun `%s`\n\n", modeLabel(r.Mode), r.RunID)
+		fmt.Fprintf(&out, "\n## %s\n\nRun `%s`\n\n", r.label(), r.RunID)
 		if r.Problem != "" {
 			fmt.Fprintf(&out, "**Inconclusive** — %s\n\n", r.Problem)
 		}
 		if r.Snapshot == nil {
 			continue
 		}
-		out.WriteString("| Seq | Predecessor | Recorded UTC | Job | Principal | Component | Event | Outcome |\n| ---: | ---: | --- | --- | --- | --- | --- | --- |\n")
+		if expiry {
+			fmt.Fprintf(&out, "Simulated deadline `%s`.\n\n", simulatedTime(&r.Snapshot.ExpiresAt))
+			out.WriteString("| Seq | Predecessor | Recorded UTC | Simulated authorization time | Job | Principal | Component | Event | Outcome |\n| ---: | ---: | --- | --- | --- | --- | --- | --- | --- |\n")
+		} else {
+			out.WriteString("| Seq | Predecessor | Recorded UTC | Job | Principal | Component | Event | Outcome |\n| ---: | ---: | --- | --- | --- | --- | --- | --- |\n")
+		}
 		for _, event := range r.Snapshot.Events {
 			cause := "—"
 			if event.Cause != nil {
 				cause = fmt.Sprint(*event.Cause)
 			}
-			fmt.Fprintf(&out, "| %d | %s | %s | %s | %s | %s | `%s` | %s |\n", event.Seq, cause,
-				event.RecordedAt.UTC().Format("2006-01-02 15:04:05.000000"),
-				event.JobID, event.Principal, event.Component, event.Name, event.Outcome)
+			fmt.Fprintf(&out, "| %d | %s | %s |", event.Seq, cause, event.RecordedAt.UTC().Format("2006-01-02 15:04:05.000000"))
+			if expiry {
+				fmt.Fprintf(&out, " %s |", simulatedTime(event.SimulatedAt))
+			}
+			fmt.Fprintf(&out, " %s | %s | %s | `%s` | %s |\n", event.JobID, event.Principal, event.Component, event.Name, event.Outcome)
 		}
 		s := r.Snapshot
 		fmt.Fprintf(&out, "\n**Observer** — At %s UTC the independent database snapshot read the following state.\n\n",

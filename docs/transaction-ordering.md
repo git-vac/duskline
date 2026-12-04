@@ -22,12 +22,11 @@ A worker locks the `(run_id, job_id)` queue row before processing. A competing d
 
 A successful ordinary job establishes the target counter at `1`. A confirmed delayed denial requires the worker’s terminal denial and causal chain, target counter `1`, an untouched unrelated counter at `0`, and no delayed ledger entry. A committed effect instead requires a delayed ledger entry and target counter `2`. A fresh admission denied explicitly for revocation is a control on the grant transition. Missing or conflicting evidence yields an inconclusive result. `inspect` can read an independent snapshot again after an interrupted observation.
 
-These guarantees apply to this PostgreSQL model. The same transaction protects the grant and the synthetic counter. A remote side effect would require its own ordering and idempotency design. Scheduled expiry uses the database clock at check time in this model. A transaction can pass that check and commit after the scheduled expiry instant. The revocation comparison keeps the scheduled expiry beyond the controlled sequence.
+These guarantees apply to this PostgreSQL model. The same transaction protects the grant and the synthetic counter. A remote side effect would require its own ordering and idempotency design. The revocation comparison uses PostgreSQL time for expiry checks and keeps the deadline beyond the controlled sequence. The opt-in expiry comparison supplies deterministic authorization time to those same checks and measures a transaction that passes its check before expiry and commits afterward. [Scheduled expiry evidence](scheduled-expiry.md)
 
 ## Follow-up experiments
 
 | Experiment | Factor to vary | Hypothesis |
 | --- | --- | --- |
-| Scheduled expiry | Inject a clock and advance it across the grant deadline while the job is queued | At the first check at or after the deadline, execution revalidation denies the queued job. Enqueue authorization preserves the earlier admission. |
 | Cached grant | Add a worker-side cache with a 10-second TTL measured from the initial read, with no invalidation | A warm worker can reuse a grant after explicit revocation until the cached entry expires. Repeated probes at a declared interval bracket the observed transition. |
 | Opt-in cloud identity | Substitute one provider identity adapter provisioned with OpenTofu while holding the job schedule constant | The provider’s own revocation confirmation and the decline in externally observed successes may occur at different times. Record both clocks and publish the provider observations separately. |

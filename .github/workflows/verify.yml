@@ -16,9 +16,7 @@ jobs:
           docker compose up -d --wait db
           docker compose build duskline test
           docker compose run --rm duskline init
-      - name: Run integration tests
-        run: docker compose run --rm test
-      - name: Reproduce and inspect the comparison twice
+      - name: Reproduce and inspect explicit revocation twice
         run: |
           docker compose run --rm duskline experiment --out /results/first
           docker compose run --rm duskline experiment --out /results/second
@@ -30,6 +28,24 @@ jobs:
               jq -e '.contract == "matched" and .observed_effect == false'
           done
           jq -s -e 'map(.results[].run_id) | unique | length == 4' results/{first,second}/comparison.json
+      - name: Run integration tests
+        run: docker compose run --rm test
+      - name: Reproduce and inspect scheduled expiry twice
+        run: |
+          docker compose run --rm duskline experiment --scenario expiry --out /results/expiry-first
+          docker compose run --rm duskline experiment --scenario expiry --out /results/expiry-second
+          for report in results/{expiry-first,expiry-second}/comparison.json; do
+            jq -e '.scenario == "scheduled_expiry" and
+              [.results[] | [.expiry_schedule, .mode, .contract, .observed_effect, .policy]] ==
+              [["check_after_deadline", "enqueue", "matched", true, "violated"],
+               ["check_after_deadline", "execution", "matched", false, "satisfied"],
+               ["check_before_deadline", "execution", "matched", true, "violated"]]' "$report"
+            for run in $(jq -r '.results[].run_id' "$report"); do
+              docker compose run --rm duskline inspect --run "$run" |
+                jq -e '.contract == "matched" and .observer_snapshot.counters_by_tenant.unrelated == 0'
+            done
+          done
+          jq -s -e 'map(.results[].run_id) | unique | length == 6' results/{expiry-first,expiry-second}/comparison.json
       - name: Remove the disposable database
         if: always()
         run: docker compose down --volumes

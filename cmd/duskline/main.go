@@ -21,7 +21,8 @@ import (
 const usage = `Usage: duskline <command> [options]
 
   init                           Initialize the database schema
-  experiment [--out DIR]         Run the two-mode comparison and export reports
+  experiment [--scenario revocation|expiry] [--out DIR]
+                                 Run a comparison and export reports (default: revocation)
   inspect --run ID               Read an independent snapshot and judgment
   setup --mode enqueue|execution Prepare a manual fixture
   submit --run ID --job ID       Admit a job for the synthetic engineer
@@ -47,12 +48,13 @@ func run(ctx context.Context, args []string) error {
 	}
 	command := args[0]
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
-	var output, runID, job, mode string
+	var output, runID, job, mode, scenario string
 	var scope = lab.TargetScope()
 	switch command {
 	case "init":
 	case "experiment":
 		flags.StringVar(&output, "out", "results", "directory for comparison.md and comparison.json")
+		flags.StringVar(&scenario, "scenario", "revocation", "revocation or expiry")
 	case "setup":
 		flags.StringVar(&mode, "mode", "", "enqueue or execution")
 	case "inspect", "worker", "revoke", "submit":
@@ -88,6 +90,9 @@ func run(ctx context.Context, args []string) error {
 	}
 	if command == "setup" && mode != string(lab.Enqueue) && mode != string(lab.Execution) {
 		return errors.New("--mode must be enqueue or execution")
+	}
+	if command == "experiment" && scenario != "revocation" && scenario != "expiry" {
+		return errors.New("--scenario must be revocation or expiry")
 	}
 	if os.Getenv("DUSKLINE_TRACE") == "1" {
 		exporter, err := stdouttrace.New(stdouttrace.WithWriter(os.Stderr))
@@ -126,7 +131,7 @@ func run(ctx context.Context, args []string) error {
 		}
 		defer reader.Close()
 		experiment := lab.Experiment{Service: service, Worker: worker, Observer: lab.Observer{DB: reader}}
-		return compare(ctx, experiment, output)
+		return compare(ctx, experiment, output, scenario)
 	case "setup":
 		id, _, err := service.Setup(ctx, lab.Mode(mode))
 		return printJSON(map[string]string{"run_id": id}, err)
@@ -149,14 +154,33 @@ func run(ctx context.Context, args []string) error {
 	return nil
 }
 
-func compare(ctx context.Context, experiment lab.Experiment, output string) error {
-	results := make([]lab.Result, 0, 2)
-	for _, mode := range []lab.Mode{lab.Enqueue, lab.Execution} {
+func compare(ctx context.Context, experiment lab.Experiment, output, scenario string) error {
+	type fixture struct {
+		mode     lab.Mode
+		schedule lab.ExpirySchedule
+	}
+	fixtures := []fixture{{mode: lab.Enqueue}, {mode: lab.Execution}}
+	if scenario == "expiry" {
+		fixtures = []fixture{
+			{lab.Enqueue, lab.CheckAfterDeadline},
+			{lab.Execution, lab.CheckAfterDeadline},
+			{lab.Execution, lab.CheckBeforeDeadline},
+		}
+	}
+	results := make([]lab.Result, 0, len(fixtures))
+	for _, fixture := range fixtures {
 		runCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
-		results = append(results, experiment.Run(runCtx, mode))
+		if fixture.schedule == "" {
+			results = append(results, experiment.Run(runCtx, fixture.mode))
+		} else {
+			results = append(results, experiment.RunExpiry(runCtx, fixture.mode, fixture.schedule))
+		}
 		cancel()
 	}
 	comparison := lab.NewComparison(results...)
+	if scenario == "expiry" {
+		comparison = lab.NewExpiryComparison(results...)
+	}
 	markdown := comparison.Markdown()
 	fmt.Print(markdown)
 	structured, err := json.MarshalIndent(comparison, "", "  ")
