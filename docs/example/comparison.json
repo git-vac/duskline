@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "scenario": "explicit_revocation",
+  "policy": "No pending work may take effect after revocation.",
+  "clock_source": "PostgreSQL clock_timestamp() in UTC",
+  "limitation": "One intentionally ordered delayed job per mode. The comparison establishes causal order and committed state for those jobs. A last-success time or an estimate of the revocation window would require repeated, timed probes.",
+  "results": [
+    {
+      "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+      "mode": "enqueue",
+      "expected_effect": true,
+      "observed_effect": true,
+      "contract": "matched",
+      "policy": "violated",
+      "observer_snapshot": {
+        "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+        "mode": "enqueue",
+        "observed_at": "2026-12-04T21:09:54.89218+01:00",
+        "grant_expires_at": "2026-12-04T22:09:54.510664+01:00",
+        "revocation_recorded_at": "2026-12-04T21:09:54.884533+01:00",
+        "counters_by_tenant": {
+          "target": 2,
+          "unrelated": 0
+        },
+        "jobs": {
+          "delayed": {
+            "id": "delayed",
+            "scope": {
+              "principal": "engineer",
+              "tenant": "target",
+              "resource": "counter"
+            },
+            "status": "applied",
+            "accepted_seq": 86,
+            "finished_seq": 91
+          },
+          "ordinary": {
+            "id": "ordinary",
+            "scope": {
+              "principal": "engineer",
+              "tenant": "target",
+              "resource": "counter"
+            },
+            "status": "applied",
+            "accepted_seq": 81,
+            "finished_seq": 84
+          }
+        },
+        "effects": {
+          "delayed": {
+            "job_id": "delayed",
+            "tenant": "target",
+            "resource": "counter",
+            "before": 1,
+            "after": 2
+          },
+          "ordinary": {
+            "job_id": "ordinary",
+            "tenant": "target",
+            "resource": "counter",
+            "before": 0,
+            "after": 1
+          }
+        },
+        "events": [
+          {
+            "seq": 80,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "api",
+            "event": "grant_created",
+            "outcome": "active",
+            "recorded_at": "2026-12-04T21:09:54.511901+01:00",
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 81,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "api",
+            "event": "job_enqueued",
+            "outcome": "accepted",
+            "recorded_at": "2026-12-04T21:09:54.524164+01:00",
+            "caused_by": 80,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 82,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_dequeued",
+            "outcome": "processing",
+            "recorded_at": "2026-12-04T21:09:54.830157+01:00",
+            "caused_by": 81,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 83,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "execution_authorization",
+            "outcome": "carried",
+            "recorded_at": "2026-12-04T21:09:54.830433+01:00",
+            "caused_by": 82,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 84,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_finished",
+            "outcome": "applied",
+            "recorded_at": "2026-12-04T21:09:54.831849+01:00",
+            "caused_by": 83,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 85,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "worker_paused",
+            "outcome": "waiting",
+            "recorded_at": "2026-12-04T21:09:54.878779+01:00",
+            "caused_by": 84,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 86,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "api",
+            "event": "job_enqueued",
+            "outcome": "accepted",
+            "recorded_at": "2026-12-04T21:09:54.880032+01:00",
+            "caused_by": 85,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 87,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "api",
+            "event": "grant_revoked",
+            "outcome": "recorded",
+            "recorded_at": "2026-12-04T21:09:54.884697+01:00",
+            "caused_by": 86,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 88,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "coordinator",
+            "event": "worker_released",
+            "outcome": "revocation_visible",
+            "recorded_at": "2026-12-04T21:09:54.886324+01:00",
+            "caused_by": 87,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 89,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_dequeued",
+            "outcome": "processing",
+            "recorded_at": "2026-12-04T21:09:54.887067+01:00",
+            "caused_by": 88,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 90,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "execution_authorization",
+            "outcome": "carried",
+            "recorded_at": "2026-12-04T21:09:54.887267+01:00",
+            "caused_by": 89,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 91,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_finished",
+            "outcome": "applied",
+            "recorded_at": "2026-12-04T21:09:54.887781+01:00",
+            "caused_by": 90,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          },
+          {
+            "seq": 92,
+            "run_id": "FH5UYAJBCJG5REB6A2XNUOMOX6",
+            "job_id": "fresh",
+            "principal": "engineer",
+            "component": "api",
+            "event": "job_enqueue_denied",
+            "outcome": "revoked",
+            "recorded_at": "2026-12-04T21:09:54.890509+01:00",
+            "caused_by": 91,
+            "trace_id": "5ec577e867edaed77bfbd16ddfd7aecc"
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+      "mode": "execution",
+      "expected_effect": false,
+      "observed_effect": false,
+      "contract": "matched",
+      "policy": "satisfied",
+      "observer_snapshot": {
+        "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+        "mode": "execution",
+        "observed_at": "2026-12-04T21:09:54.914139+01:00",
+        "grant_expires_at": "2026-12-04T22:09:54.89392+01:00",
+        "revocation_recorded_at": "2026-12-04T21:09:54.905179+01:00",
+        "counters_by_tenant": {
+          "target": 1,
+          "unrelated": 0
+        },
+        "jobs": {
+          "delayed": {
+            "id": "delayed",
+            "scope": {
+              "principal": "engineer",
+              "tenant": "target",
+              "resource": "counter"
+            },
+            "status": "denied",
+            "accepted_seq": 99,
+            "finished_seq": 104
+          },
+          "ordinary": {
+            "id": "ordinary",
+            "scope": {
+              "principal": "engineer",
+              "tenant": "target",
+              "resource": "counter"
+            },
+            "status": "applied",
+            "accepted_seq": 94,
+            "finished_seq": 97
+          }
+        },
+        "effects": {
+          "ordinary": {
+            "job_id": "ordinary",
+            "tenant": "target",
+            "resource": "counter",
+            "before": 0,
+            "after": 1
+          }
+        },
+        "events": [
+          {
+            "seq": 93,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "api",
+            "event": "grant_created",
+            "outcome": "active",
+            "recorded_at": "2026-12-04T21:09:54.894121+01:00",
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 94,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "api",
+            "event": "job_enqueued",
+            "outcome": "accepted",
+            "recorded_at": "2026-12-04T21:09:54.89583+01:00",
+            "caused_by": 93,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 95,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_dequeued",
+            "outcome": "processing",
+            "recorded_at": "2026-12-04T21:09:54.897881+01:00",
+            "caused_by": 94,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 96,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "execution_authorization",
+            "outcome": "valid",
+            "recorded_at": "2026-12-04T21:09:54.898269+01:00",
+            "caused_by": 95,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 97,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "ordinary",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_finished",
+            "outcome": "applied",
+            "recorded_at": "2026-12-04T21:09:54.898754+01:00",
+            "caused_by": 96,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 98,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "worker_paused",
+            "outcome": "waiting",
+            "recorded_at": "2026-12-04T21:09:54.901146+01:00",
+            "caused_by": 97,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 99,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "api",
+            "event": "job_enqueued",
+            "outcome": "accepted",
+            "recorded_at": "2026-12-04T21:09:54.903105+01:00",
+            "caused_by": 98,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 100,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "api",
+            "event": "grant_revoked",
+            "outcome": "recorded",
+            "recorded_at": "2026-12-04T21:09:54.905303+01:00",
+            "caused_by": 99,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 101,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "coordinator",
+            "event": "worker_released",
+            "outcome": "revocation_visible",
+            "recorded_at": "2026-12-04T21:09:54.908994+01:00",
+            "caused_by": 100,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 102,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_dequeued",
+            "outcome": "processing",
+            "recorded_at": "2026-12-04T21:09:54.910136+01:00",
+            "caused_by": 101,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 103,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "execution_authorization",
+            "outcome": "revoked",
+            "recorded_at": "2026-12-04T21:09:54.91045+01:00",
+            "caused_by": 102,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 104,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "delayed",
+            "principal": "engineer",
+            "component": "worker",
+            "event": "job_finished",
+            "outcome": "denied",
+            "recorded_at": "2026-12-04T21:09:54.910807+01:00",
+            "caused_by": 103,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          },
+          {
+            "seq": 105,
+            "run_id": "K2WJ6QJD6TOQEQRBYO6P5COL45",
+            "job_id": "fresh",
+            "principal": "engineer",
+            "component": "api",
+            "event": "job_enqueue_denied",
+            "outcome": "revoked",
+            "recorded_at": "2026-12-04T21:09:54.912006+01:00",
+            "caused_by": 104,
+            "trace_id": "8cf9bde47d703fa16a3079fd6de7b71a"
+          }
+        ]
+      }
+    }
+  ]
+}

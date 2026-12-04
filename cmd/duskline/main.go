@@ -1,0 +1,190 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"time"
+
+	"github.com/git-vac/duskline/internal/lab"
+	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/exporters/stdout/stdouttrace"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+)
+
+const usage = `Usage: duskline <command> [options]
+
+  init                           Initialize the database schema
+  experiment [--out DIR]         Run the two-mode comparison and export reports
+  inspect --run ID               Read an independent snapshot and judgment
+  setup --mode enqueue|execution Prepare a manual fixture
+  submit --run ID --job ID       Admit a job for the synthetic engineer
+  revoke --run ID                Explicitly revoke the fixture grant
+  worker --run ID --job ID       Process or redeliver the named queued job
+
+Set DUSKLINE_DATABASE_URL to the local PostgreSQL connection string.
+Set DUSKLINE_TRACE=1 to write OpenTelemetry spans to stderr.`
+
+func main() {
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer cancel()
+	if err := run(ctx, os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "duskline:", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, args []string) error {
+	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
+		fmt.Println(usage)
+		return nil
+	}
+	command := args[0]
+	flags := flag.NewFlagSet(command, flag.ContinueOnError)
+	var output, runID, job, mode string
+	var scope = lab.TargetScope()
+	switch command {
+	case "init":
+	case "experiment":
+		flags.StringVar(&output, "out", "results", "directory for comparison.md and comparison.json")
+	case "setup":
+		flags.StringVar(&mode, "mode", "", "enqueue or execution")
+	case "inspect", "worker", "revoke", "submit":
+		flags.StringVar(&runID, "run", "", "run ID")
+		if command == "submit" || command == "worker" {
+			flags.StringVar(&job, "job", "", "job ID within the run")
+		}
+		if command == "submit" {
+			flags.StringVar(&scope.Principal, "principal", scope.Principal, "synthetic principal")
+			flags.StringVar(&scope.Tenant, "tenant", scope.Tenant, "synthetic tenant")
+			flags.StringVar(&scope.Resource, "resource", scope.Resource, "synthetic resource")
+		}
+	default:
+		return fmt.Errorf("unknown command %q (see duskline help)", command)
+	}
+	if err := flags.Parse(args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return nil
+		}
+		return err
+	}
+	if flags.NArg() != 0 {
+		return fmt.Errorf("unexpected positional arguments to %s", command)
+	}
+	switch command {
+	case "submit", "worker", "inspect", "revoke":
+		if runID == "" {
+			return errors.New("--run is required")
+		}
+	}
+	if (command == "submit" || command == "worker") && job == "" {
+		return errors.New("--job is required")
+	}
+	if command == "setup" && mode != string(lab.Enqueue) && mode != string(lab.Execution) {
+		return errors.New("--mode must be enqueue or execution")
+	}
+	if os.Getenv("DUSKLINE_TRACE") == "1" {
+		exporter, err := stdouttrace.New(stdouttrace.WithWriter(os.Stderr))
+		if err != nil {
+			return err
+		}
+		provider := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exporter))
+		otel.SetTracerProvider(provider)
+		defer func() {
+			shutdown, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+			defer cancel()
+			_ = provider.Shutdown(shutdown)
+		}()
+	}
+	url := os.Getenv("DUSKLINE_DATABASE_URL")
+	if url == "" {
+		return errors.New("DUSKLINE_DATABASE_URL is required")
+	}
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	defer cancel()
+	pool, err := pgxpool.New(ctx, url)
+	if err != nil {
+		// A connection string can contain a password.
+		return errors.New("invalid DUSKLINE_DATABASE_URL")
+	}
+	defer pool.Close()
+	service, worker, observer := lab.Service{DB: pool}, lab.Worker{DB: pool}, lab.Observer{DB: pool}
+	switch command {
+	case "init":
+		return lab.Init(ctx, pool)
+	case "experiment":
+		// Use a separate pool so the observer cannot reuse a writer's session or transaction.
+		reader, err := pgxpool.New(ctx, url)
+		if err != nil {
+			return errors.New("invalid observer database configuration")
+		}
+		defer reader.Close()
+		experiment := lab.Experiment{Service: service, Worker: worker, Observer: lab.Observer{DB: reader}}
+		return compare(ctx, experiment, output)
+	case "setup":
+		id, _, err := service.Setup(ctx, lab.Mode(mode))
+		return printJSON(map[string]string{"run_id": id}, err)
+	case "submit":
+		admission, err := service.Submit(ctx, runID, job, scope, nil)
+		return printJSON(admission, err)
+	case "revoke":
+		seq, err := service.Revoke(ctx, runID, lab.DelayedJob, nil)
+		return printJSON(map[string]int64{"event_seq": seq}, err)
+	case "worker":
+		state, err := worker.Process(ctx, runID, job, nil)
+		return printJSON(state, err)
+	case "inspect":
+		snapshot, err := observer.Read(ctx, runID)
+		if err != nil {
+			return err
+		}
+		return printJSON(lab.Evaluate(snapshot), nil)
+	}
+	return nil
+}
+
+func compare(ctx context.Context, experiment lab.Experiment, output string) error {
+	results := make([]lab.Result, 0, 2)
+	for _, mode := range []lab.Mode{lab.Enqueue, lab.Execution} {
+		runCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
+		results = append(results, experiment.Run(runCtx, mode))
+		cancel()
+	}
+	comparison := lab.NewComparison(results...)
+	markdown := comparison.Markdown()
+	fmt.Print(markdown)
+	structured, err := json.MarshalIndent(comparison, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(output, 0o755); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(output, "comparison.json"), append(structured, '\n'), 0o644); err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(output, "comparison.md"), []byte(markdown), 0o644); err != nil {
+		return err
+	}
+	for _, result := range results {
+		if result.Contract != "matched" {
+			return fmt.Errorf("%s contract %s; see the exported comparison", result.Mode, result.Contract)
+		}
+	}
+	return nil
+}
+
+func printJSON(value any, err error) error {
+	if err != nil {
+		return err
+	}
+	encoder := json.NewEncoder(os.Stdout)
+	encoder.SetIndent("", "  ")
+	return encoder.Encode(value)
+}

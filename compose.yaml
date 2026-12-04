@@ -1,0 +1,41 @@
+x-local-database: &local-database postgres://duskline:duskline@db:5432/duskline?sslmode=disable
+
+services:
+  db:
+    image: postgres:17.12-bookworm
+    environment:
+      POSTGRES_USER: duskline
+      POSTGRES_PASSWORD: duskline
+      POSTGRES_DB: duskline
+    healthcheck:
+      test: [CMD, pg_isready, -h, '127.0.0.1', -U, duskline, -d, duskline]
+      interval: 1s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  duskline:
+    profiles: [tools]
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DUSKLINE_DATABASE_URL: *local-database
+    volumes:
+      - ./results:/results
+
+  test:
+    profiles: [tools]
+    build:
+      context: .
+      target: test
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DUSKLINE_TEST_DATABASE_URL: *local-database
+
+volumes:
+  pgdata:
