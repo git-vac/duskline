@@ -1,0 +1,35 @@
+name: Verify Duskline
+
+on: [pull_request, push]
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start PostgreSQL and initialize the schema
+        run: |
+          docker compose up -d --wait db
+          docker compose build duskline test
+          docker compose run --rm duskline init
+      - name: Run integration tests
+        run: docker compose run --rm test
+      - name: Reproduce and inspect the comparison twice
+        run: |
+          docker compose run --rm duskline experiment --out /results/first
+          docker compose run --rm duskline experiment --out /results/second
+          for report in results/{first,second}/comparison.json; do
+            jq -e '[.results[] | [.contract, .observed_effect, .policy]] ==
+              [["matched", true, "violated"], ["matched", false, "satisfied"]]' "$report"
+            run=$(jq -r '.results[1].run_id' "$report")
+            docker compose run --rm duskline inspect --run "$run" |
+              jq -e '.contract == "matched" and .observed_effect == false'
+          done
+          jq -s -e 'map(.results[].run_id) | unique | length == 4' results/{first,second}/comparison.json
+      - name: Remove the disposable database
+        if: always()
+        run: docker compose down --volumes
