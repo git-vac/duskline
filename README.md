@@ -1,26 +1,82 @@
-# Duskline
+<img src="assets/duskline-dark.svg#gh-dark-mode-only" alt="Duskline" width="290">
+<img src="assets/duskline-light.svg#gh-light-mode-only" alt="Duskline" width="290">
 
-An engineer’s temporary grant expires at noon. A request accepted at 11:59 is still in a queue. Should the worker execute it at 12:01, and what evidence would show that it did?
+A local Go and PostgreSQL testbed for identity and platform engineers. It shows what happens to authorized work already in a queue when a temporary grant is revoked.
 
-Duskline is a proposed testbed for identity and platform engineers measuring the interval between a revocation decision and the last operation that succeeds. Each experiment declares where authorization must be checked and which clock supplies each timestamp.
+## First measurement
 
-**Status — design brief.** The first release targets a local, reproducible experiment.
+In both modes, the API admitted the delayed job while the grant was valid. The worker waited until the revocation had committed and an independent database reader confirmed it. The policy under review was **no pending work may take effect after revocation**.
 
-## The first measurement
+| Enforcement | Expected delayed effect | Observed delayed effect | Contract | Policy |
+| --- | --- | --- | --- | --- |
+| Authorize at enqueue | Applied | Applied. The target counter went from `1` to `2`. | Matched | Violated |
+| Revalidate at execution | No effect | Denied. The target counter stayed at `1`. | Matched | Satisfied |
 
-Give one principal temporary access to one synthetic resource. Submit work before expiry and pause the worker. Revoke the grant, release the worker, and inspect the resulting state through a separate observer. Compare authorization at enqueue time with revalidation at execution time. Include one valid grant and one unrelated tenant as controls.
+An ordinary authorized job succeeded in both modes. A fresh request was denied after revocation, and the unrelated tenant's counter stayed at `0` in both runs. The measured timeline links the revocation record to the worker release and then to the terminal job decision. The independent snapshot shows the counters and effect ledger. [Example timeline](docs/example/comparison.md) · [Structured result](docs/example/comparison.json)
 
-The report should show grant, enqueue, revocation, dequeue, authorization decision and committed effect on one timeline. If polling observes success followed by denial, report the interval bounded by those observations. Missing events and clock uncertainty stay visible.
+Each mode ran one deliberately ordered delayed job. The result establishes what happened to those jobs. A last-success time or revocation-window estimate would require repeated probes at a declared interval.
 
-## Proposed architecture
+## Quickstart
 
-- **Go** for a small CLI, API and worker. Interfaces for the clock and grant store allow deterministic boundary tests.
-- **PostgreSQL** for grants, queued jobs and effects. A transactional queue keeps the first experiment reproducible with one stateful dependency.
-- **Docker Compose** for the local topology and **OpenTelemetry** for correlating API and worker spans. Persist observed effects separately from traces.
-- Add an opt-in **OpenTofu** environment and one cloud identity adapter after the local experiment is reproducible. Publish actual provider behavior separately from the local model.
+Run these commands from the repository root with Docker and Docker Compose v2.
 
-## Release criterion
+```sh
+docker compose up -d --wait db
+docker compose build duskline test
+docker compose run --rm duskline init
+docker compose run --rm duskline experiment --out /results/first
+docker compose run --rm duskline experiment --out /results/second
+docker compose run --rm test
+```
 
-Another engineer can reproduce a delayed job, switch the enforcement point, and explain precisely why the outcome changed. Subsequent experiments can introduce cache expiry, retries and multiple workers one variable at a time.
+The CLI prints a side-by-side comparison and writes `comparison.md` and `comparison.json` to `results/first` and `results/second`. Each invocation creates two fresh run IDs and leaves earlier evidence available. A policy violation with a matching contract is a valid result. An inconclusive run or contract mismatch produces a nonzero exit status and an exported report.
 
-[OpenTelemetry traces](https://opentelemetry.io/docs/concepts/signals/traces/)
+Copy either `run_id` from the JSON report and read the committed records again through the observer.
+
+```sh
+docker compose run --rm duskline inspect --run RUN_ID
+```
+
+Look for `grant_revoked`, `worker_released`, `job_dequeued`, and `job_finished` under `observer_snapshot.events`. The `caused_by` identifiers link those events across transactions. Read `observer_snapshot.effects` for the committed job-level increment and `counters_by_tenant` for the final state. Event time is the database recording time inside the transaction. The release marker establishes that revocation was already visible.
+
+Optional local OpenTelemetry spans use the same trace ID as the API and worker evidence in the JSON report. Enable them with `-e DUSKLINE_TRACE=1` after `docker compose run --rm`. The spans go to stderr.
+
+To remove the local database and its volume, run `docker compose down --volumes`. The exported files under `results/` remain on disk.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Coordinator -->|submit and revoke| API[Service API]
+    Coordinator -->|release barrier| Worker
+    Coordinator -->|verify committed state| Observer
+    API -->|grant and admission transactions| DB[(PostgreSQL)]
+    Worker -->|queue and effect transaction| DB
+    Observer -->|independent read-only snapshot| DB
+    Observer --> Report[Markdown and JSON]
+```
+
+The CLI runs the components in one process. Its `submit`, `revoke`, and `worker` commands call the same service and worker code used in the comparison. PostgreSQL holds grants, queued jobs, resource counters, and evidence. The execution-mode worker locks the grant row from the authorization check through commit. The revoker updates the same row. [Transaction ordering and follow-up experiments](docs/transaction-ordering.md)
+
+## Native verification
+
+The published example was generated on Windows using the normal CLI, Go 1.26.11, and local PostgreSQL 17.12. The database was listening on `127.0.0.1:55439`. Both comparisons and all four independent inspections completed against the same initialized database.
+
+```powershell
+$env:DUSKLINE_DATABASE_URL = 'postgres://duskline@127.0.0.1:55439/postgres?sslmode=disable'
+$env:DUSKLINE_TEST_DATABASE_URL = $env:DUSKLINE_DATABASE_URL
+go test -count=1 -v ./...
+go build -trimpath -o duskline.exe ./cmd/duskline
+.\duskline.exe init
+$env:DUSKLINE_TRACE = '1'
+.\duskline.exe experiment --out docs/example
+Remove-Item Env:DUSKLINE_TRACE
+.\duskline.exe experiment --out results/second
+foreach ($file in @('docs/example/comparison.json', 'results/second/comparison.json')) {
+    $report = Get-Content -Raw -LiteralPath $file | ConvertFrom-Json
+    foreach ($result in $report.results) {
+        .\duskline.exe inspect --run $result.run_id
+    }
+}
+go vet ./...
+```
