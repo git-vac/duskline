@@ -24,6 +24,7 @@ type Snapshot struct {
 	ObservedAt time.Time         `json:"observed_at"`
 	ExpiresAt  time.Time         `json:"grant_expires_at"`
 	RevokedAt  *time.Time        `json:"revocation_recorded_at,omitempty"`
+	Expiry     *ExpiryClock      `json:"expiry_clock,omitempty"`
 	Counters   map[string]int    `json:"counters_by_tenant"`
 	Jobs       map[string]Job    `json:"jobs"`
 	Effects    map[string]Effect `json:"effects"`
@@ -33,11 +34,17 @@ type Snapshot struct {
 func (o Observer) Read(ctx context.Context, run string) (Snapshot, error) {
 	s := Snapshot{RunID: run, Counters: make(map[string]int), Jobs: make(map[string]Job), Effects: make(map[string]Effect)}
 	err := transact(ctx, o.DB, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		err := tx.QueryRow(ctx, `SELECT r.mode, g.expires_at, g.revoked_at, clock_timestamp()
-			FROM duskline.runs r JOIN duskline.grants g ON g.run_id = r.id WHERE r.id = $1`, run).
-			Scan(&s.Mode, &s.ExpiresAt, &s.RevokedAt, &s.ObservedAt)
+		var schedule *ExpirySchedule
+		var simulated *time.Time
+		err := tx.QueryRow(ctx, `SELECT r.mode, g.expires_at, g.revoked_at, clock_timestamp(), c.schedule, c.now_at
+			FROM duskline.runs r JOIN duskline.grants g ON g.run_id = r.id
+			LEFT JOIN duskline.expiry_clocks c ON c.run_id = r.id WHERE r.id = $1`, run).
+			Scan(&s.Mode, &s.ExpiresAt, &s.RevokedAt, &s.ObservedAt, &schedule, &simulated)
 		if err != nil {
 			return err
+		}
+		if schedule != nil && simulated != nil {
+			s.Expiry = &ExpiryClock{Schedule: *schedule, Now: *simulated}
 		}
 		if err := readRows(ctx, tx, `SELECT tenant, counter FROM duskline.resources
 			WHERE run_id = $1 AND resource = 'counter'`, run, func(rows pgx.Rows) error {
@@ -74,11 +81,11 @@ func (o Observer) Read(ctx context.Context, run string) (Snapshot, error) {
 		}); err != nil {
 			return err
 		}
-		return readRows(ctx, tx, `SELECT seq, job_id, principal, component, event, outcome, recorded_at, caused_by, trace_id
+		return readRows(ctx, tx, `SELECT seq, job_id, principal, component, event, outcome, recorded_at, caused_by, trace_id, simulated_at
 			FROM duskline.events WHERE run_id = $1 ORDER BY seq`, run, func(rows pgx.Rows) error {
 			event := Event{RunID: run}
 			if err := rows.Scan(&event.Seq, &event.JobID, &event.Principal, &event.Component, &event.Name,
-				&event.Outcome, &event.RecordedAt, &event.Cause, &event.TraceID); err != nil {
+				&event.Outcome, &event.RecordedAt, &event.Cause, &event.TraceID, &event.SimulatedAt); err != nil {
 				return err
 			}
 			s.Events = append(s.Events, event)

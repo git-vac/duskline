@@ -80,7 +80,7 @@ func TestWorkerRollbackAndDuplicateDelivery(t *testing.T) {
 		t.Fatalf("foreign tenant admission = %+v, %v", admission, err)
 	}
 	interrupted := errors.New("test: worker interrupted before applying the effect")
-	failed := Worker{DB: pool, beforeEffect: func(context.Context, uint32) error { return interrupted }}
+	failed := Worker{DB: pool, beforeEffect: func(context.Context, effectCheckpoint) (*int64, error) { return nil, interrupted }}
 	if _, err := failed.Process(ctx, run, DelayedJob, nil); !errors.Is(err, interrupted) {
 		t.Fatalf("worker interruption = %v", err)
 	}
@@ -128,13 +128,13 @@ func TestRevocationWaitsForExecutionCheckAndWrite(t *testing.T) {
 	defer cancel()
 	checked := make(chan uint32, 1)
 	proceed := make(chan struct{})
-	worker := Worker{DB: pool, beforeEffect: func(ctx context.Context, pid uint32) error {
-		checked <- pid
+	worker := Worker{DB: pool, beforeEffect: func(ctx context.Context, checkpoint effectCheckpoint) (*int64, error) {
+		checked <- checkpoint.pid
 		select {
 		case <-proceed:
-			return nil
+			return nil, nil
 		case <-ctx.Done():
-			return ctx.Err()
+			return nil, ctx.Err()
 		}
 	}}
 	processed := make(chan workerReply, 1)
@@ -203,12 +203,13 @@ func awaitBlocked(t *testing.T, ctx context.Context, pool *pgxpool.Pool, blocker
 
 type failFinalObservation struct {
 	DB
-	reads int
+	reads  int
+	failAt int
 }
 
 func (db *failFinalObservation) BeginTx(ctx context.Context, opts pgx.TxOptions) (pgx.Tx, error) {
 	db.reads++
-	if db.reads == 4 {
+	if db.reads == db.failAt {
 		interrupted, cancel := context.WithCancel(ctx)
 		cancel()
 		return db.DB.BeginTx(interrupted, opts)
@@ -220,7 +221,7 @@ func TestInterruptedObservation(t *testing.T) {
 	ctx, pool := openTestDB(t)
 	e := Experiment{
 		Service: Service{DB: pool}, Worker: Worker{DB: pool},
-		Observer: Observer{DB: &failFinalObservation{DB: pool}},
+		Observer: Observer{DB: &failFinalObservation{DB: pool, failAt: 4}},
 	}
 	result := e.Run(ctx, Execution)
 	if result.ObservedEffect != nil || result.Policy != "inconclusive" || result.Problem == "" {

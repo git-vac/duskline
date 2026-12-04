@@ -3,14 +3,20 @@ package lab
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 )
 
 type Worker struct {
 	DB DB
-	// Used by integration tests to stop after the grant decision, with locks held.
-	beforeEffect func(context.Context, uint32) error
+	// The expiry experiment and lock test stop here while the transaction holds its locks.
+	beforeEffect func(context.Context, effectCheckpoint) (*int64, error)
+}
+
+type effectCheckpoint struct {
+	pid      uint32
+	decision grantDecision
 }
 
 type Job struct {
@@ -47,23 +53,32 @@ func (w Worker) Process(ctx context.Context, run, id string, release *int64) (Jo
 		if err != nil {
 			return err
 		}
-		decision := "carried"
+		decision := grantDecision{outcome: "carried"}
 		if mode == Execution {
 			decision, err = lockAndCheckGrant(ctx, tx, run, job.Scope)
 			if err != nil {
 				return err
 			}
 		}
-		event.Name, event.Outcome, event.Cause = "execution_authorization", decision, &dequeued
+		event.Name, event.Outcome, event.Cause = "execution_authorization", decision.outcome, &dequeued
+		event.SimulatedAt = decision.simulatedAt
 		authorized, err := record(ctx, tx, event)
 		if err != nil {
 			return err
 		}
 		job.Status = "denied"
-		if decision == "valid" || decision == "carried" {
+		event.SimulatedAt = nil
+		if decision.outcome == "valid" || decision.outcome == "carried" {
 			if w.beforeEffect != nil {
-				if err := w.beforeEffect(ctx, tx.Conn().PgConn().PID()); err != nil {
+				release, err := w.beforeEffect(ctx, effectCheckpoint{pid: tx.Conn().PgConn().PID(), decision: decision})
+				if err != nil {
 					return err
+				}
+				if release != nil {
+					authorized, err = recordEffectResume(ctx, tx, run, job, release)
+					if err != nil {
+						return err
+					}
 				}
 			}
 			if err := applyEffect(ctx, tx, run, job); err != nil {
@@ -82,6 +97,16 @@ func (w Worker) Process(ctx context.Context, run, id string, release *int64) (Jo
 		return err
 	})
 	return job, err
+}
+
+func recordEffectResume(ctx context.Context, tx pgx.Tx, run string, job Job, release *int64) (int64, error) {
+	var now time.Time
+	if err := tx.QueryRow(ctx, `SELECT now_at FROM duskline.expiry_clocks WHERE run_id = $1`, run).Scan(&now); err != nil {
+		return 0, fmt.Errorf("read clock after worker resume: %w", err)
+	}
+	event := runEvent(run, job.ID, "worker", "worker_resumed", "continuing_checked_transaction", release)
+	event.Principal, event.SimulatedAt = job.Scope.Principal, &now
+	return record(ctx, tx, event)
 }
 
 func applyEffect(ctx context.Context, tx pgx.Tx, run string, job Job) error {

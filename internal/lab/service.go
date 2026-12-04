@@ -23,6 +23,10 @@ type Admission struct {
 }
 
 func (s Service) Setup(ctx context.Context, mode Mode) (string, int64, error) {
+	return s.setup(ctx, mode, "")
+}
+
+func (s Service) setup(ctx context.Context, mode Mode, schedule ExpirySchedule) (string, int64, error) {
 	if mode != Enqueue && mode != Execution {
 		return "", 0, fmt.Errorf("unknown enforcement mode %q", mode)
 	}
@@ -36,12 +40,24 @@ func (s Service) Setup(ctx context.Context, mode Mode) (string, int64, error) {
 			VALUES ($1, $2, $4), ($1, $3, $4)`, run, tenant, controlTenant, resource); err != nil {
 			return err
 		}
+		var deadline *time.Time
+		event := runEvent(run, OrdinaryJob, "api", "grant_created", "active", nil)
+		if schedule != "" {
+			fixedDeadline := time.Date(2040, 1, 1, 0, 0, 0, 0, time.UTC)
+			deadline = &fixedDeadline
+			initial := fixedDeadline.Add(-time.Microsecond)
+			event.SimulatedAt = &initial
+			if _, err := tx.Exec(ctx, `INSERT INTO duskline.expiry_clocks VALUES ($1, $2, $3)`, run, schedule, initial); err != nil {
+				return err
+			}
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO duskline.grants (run_id, principal, tenant, resource, expires_at)
-			VALUES ($1, $2, $3, $4, clock_timestamp() + interval '1 hour')`, run, principal, tenant, resource); err != nil {
+			VALUES ($1, $2, $3, $4, COALESCE($5::timestamptz, clock_timestamp() + interval '1 hour'))`,
+			run, principal, tenant, resource, deadline); err != nil {
 			return err
 		}
 		var err error
-		seq, err = record(ctx, tx, runEvent(run, OrdinaryJob, "api", "grant_created", "active", nil))
+		seq, err = record(ctx, tx, event)
 		return err
 	})
 	return run, seq, err
@@ -73,14 +89,15 @@ func (s Service) Submit(ctx context.Context, run, job string, scope Scope, cause
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
-		event := runEvent(run, job, "api", "job_enqueue_denied", decision, cause)
+		event := runEvent(run, job, "api", "job_enqueue_denied", decision.outcome, cause)
 		event.Principal = scope.Principal
-		if decision == "valid" {
+		event.SimulatedAt = decision.simulatedAt
+		if decision.outcome == "valid" {
 			event.Name = "job_enqueued"
 			event.Outcome = "accepted"
 		}
 		admission.Event, err = record(ctx, tx, event)
-		if err != nil || decision != "valid" {
+		if err != nil || decision.outcome != "valid" {
 			return err
 		}
 		_, err = tx.Exec(ctx, `INSERT INTO duskline.jobs (run_id, id, principal, tenant, resource, accepted_seq)
@@ -110,7 +127,12 @@ func (s Service) Revoke(ctx context.Context, run, job string, cause *int64) (int
 	return seq, err
 }
 
-func lockAndCheckGrant(ctx context.Context, tx pgx.Tx, run string, scope Scope) (string, error) {
+type grantDecision struct {
+	outcome     string
+	simulatedAt *time.Time
+}
+
+func lockAndCheckGrant(ctx context.Context, tx pgx.Tx, run string, scope Scope) (grantDecision, error) {
 	var granted Scope
 	var expires time.Time
 	var revoked *time.Time
@@ -118,23 +140,30 @@ func lockAndCheckGrant(ctx context.Context, tx pgx.Tx, run string, scope Scope) 
 		FROM duskline.grants WHERE run_id = $1 FOR UPDATE`, run).
 		Scan(&granted.Principal, &granted.Tenant, &granted.Resource, &expires, &revoked)
 	if err != nil {
-		return "", fmt.Errorf("lock grant: %w", err)
+		return grantDecision{}, fmt.Errorf("lock grant: %w", err)
 	}
 	if scope != granted {
-		return "out_of_scope", nil
+		return grantDecision{outcome: "out_of_scope"}, nil
 	}
 	if revoked != nil {
-		return "revoked", nil
+		return grantDecision{outcome: "revoked"}, nil
 	}
-	var active bool
-	// Sample the database clock after acquiring the lock.
-	if err := tx.QueryRow(ctx, `SELECT clock_timestamp() < $1::timestamptz`, expires).Scan(&active); err != nil {
-		return "", fmt.Errorf("check grant expiry: %w", err)
+	var databaseNow time.Time
+	decision := grantDecision{outcome: "expired"}
+	// Select the run's authorization clock after acquiring the grant lock.
+	if err := tx.QueryRow(ctx, `SELECT clock_timestamp(),
+		(SELECT now_at FROM duskline.expiry_clocks WHERE run_id = $1)`, run).
+		Scan(&databaseNow, &decision.simulatedAt); err != nil {
+		return grantDecision{}, fmt.Errorf("read authorization clock: %w", err)
 	}
-	if active {
-		return "valid", nil
+	now := databaseNow
+	if decision.simulatedAt != nil {
+		now = *decision.simulatedAt
 	}
-	return "expired", nil
+	if now.Before(expires) {
+		decision.outcome = "valid"
+	}
+	return decision, nil
 }
 
 func operationSpan(ctx context.Context, name, run, job string) (context.Context, trace.Span) {
