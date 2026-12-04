@@ -43,6 +43,25 @@ Optional local OpenTelemetry spans use the same trace ID as the API and worker e
 
 To remove the local database and its volume, run `docker compose down --volumes`. The exported files under `results/` remain on disk.
 
+## Scheduled expiry
+
+With the same Compose database running, opt in to a comparison driven by a deterministic authorization clock.
+
+```sh
+docker compose run --rm duskline experiment --scenario expiry --out /results/expiry-first
+docker compose run --rm duskline experiment --scenario expiry --out /results/expiry-second
+```
+
+| Enforcement | Delayed work | Observed policy judgment |
+| --- | --- | --- |
+| Authorize at enqueue | Applied when handled after the deadline | Violated |
+| Revalidate at execution | Denied when first checked after the deadline | Satisfied |
+| Revalidate at execution | Applied when checked before the deadline and resumed afterward | Violated |
+
+The policy under review is that pending work may take effect only before scheduled expiry. A fresh request succeeds just before the deadline, and a fresh request exactly at the deadline is denied. These runs show that validity at the execution check allows a later commit. Each simulated run has its own clock and uses the same service, worker, and observer as explicit revocation. [Measured expiry timeline](docs/expiry-example/comparison.md) · [Structured result](docs/expiry-example/comparison.json) · [How to read and reproduce the expiry evidence](docs/scheduled-expiry.md)
+
+Use the same `inspect --run RUN_ID` command for an expiry run. If you have an existing v0.1.0 database, rerun `docker compose run --rm duskline init` to add expiry data support and retain earlier runs.
+
 ## Architecture
 
 ```mermaid
