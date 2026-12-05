@@ -225,49 +225,57 @@ func (e Experiment) round(ctx context.Context, run string, id int, token string,
 	validate func(context.Context, string, time.Time) Decision) Round {
 	round := Round{ID: id, PlannedOffsetMS: planned}
 	for _, method := range []string{offline, introspection} {
-		probe := Probe{Method: method, Fingerprint: tokenFingerprint(token),
-			Decision: Decision{Outcome: unavailable, Reason: "observer_before_missing"}}
-		start, err := Inspect(ctx, e.Reader, run)
-		if err != nil {
-			probe.Problem = "could not read independent state before request"
-			round.Probes = append(round.Probes, probe)
-			continue
-		}
-		before := start[method]
-		probe.Before = &before
-		now := time.Now()
-		probe.Started = now.UTC()
-		if !since.IsZero() {
-			offset := now.Sub(since).Milliseconds()
-			probe.AfterReplyMS = &offset
-		}
-		probe.Decision = validate(ctx, method, now)
-		probe.DecisionAt = time.Now().UTC()
-		if probe.Decision.Outcome == allowed {
-			if err := apply(ctx, e.Writer, run, method, id); err != nil {
-				probe.Problem = "resource write did not acknowledge a new effect"
-			}
-		}
-		if states, err := Inspect(ctx, e.Reader, run); err == nil {
-			after := states[method]
-			probe.After = &after
-			switch {
-			case !slices.Contains(before.Effects, id) && slices.Contains(after.Effects, id) && after.Counter == before.Counter+1 &&
-				slices.Equal(append(slices.Clone(before.Effects), id), after.Effects):
-				effect := true
-				probe.Effect = &effect
-			case !slices.Contains(before.Effects, id) && after.Counter == before.Counter && slices.Equal(before.Effects, after.Effects):
-				effect := false
-				probe.Effect = &effect
-			default:
-				probe.Problem = "counter and effect ledger did not reconcile"
-			}
-		} else {
-			probe.Problem = "could not read independent state after request"
-		}
-		round.Probes = append(round.Probes, probe)
+		round.Probes = append(round.Probes, e.probe(ctx, run, id, token, method, since,
+			func(ctx context.Context, now time.Time) (Decision, func()) { return validate(ctx, method, now), nil }))
 	}
 	return round
+}
+
+func (e Experiment) probe(ctx context.Context, run string, id int, token, method string, since time.Time,
+	validate func(context.Context, time.Time) (Decision, func())) Probe {
+	probe := Probe{Method: method, Fingerprint: tokenFingerprint(token), Decision: Decision{Outcome: unavailable, Reason: "observer_before_missing"}}
+	start, err := Inspect(ctx, e.Reader, run)
+	before, exists := start[method]
+	if err != nil || !exists {
+		probe.Problem = "could not read independent state before request"
+		return probe
+	}
+	probe.Before = &before
+	now := time.Now()
+	probe.Started = now.UTC()
+	if !since.IsZero() {
+		offset := now.Sub(since).Milliseconds()
+		probe.AfterReplyMS = &offset
+	}
+	decision, release := validate(ctx, now)
+	probe.Decision, probe.DecisionAt = decision, time.Now().UTC()
+	if decision.Outcome == allowed {
+		if err := apply(ctx, e.Writer, run, method, id); err != nil {
+			probe.Problem = "resource write did not acknowledge a new effect"
+		}
+	}
+	if release != nil {
+		release()
+	}
+	states, err := Inspect(ctx, e.Reader, run)
+	after, exists := states[method]
+	if err != nil || !exists {
+		probe.Problem = "could not read independent state after request"
+		return probe
+	}
+	probe.After = &after
+	switch {
+	case !slices.Contains(before.Effects, id) && after.Counter == before.Counter+1 &&
+		slices.Equal(append(slices.Clone(before.Effects), id), after.Effects):
+		effect := true
+		probe.Effect = &effect
+	case !slices.Contains(before.Effects, id) && after.Counter == before.Counter && slices.Equal(before.Effects, after.Effects):
+		effect := false
+		probe.Effect = &effect
+	default:
+		probe.Problem = "counter and effect ledger did not reconcile"
+	}
+	return probe
 }
 
 func baselineObserved(r Report) bool {

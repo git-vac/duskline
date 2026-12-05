@@ -79,6 +79,12 @@ The opt-in OIDC experiment uses a pinned Keycloak container and a fresh realm pe
 
 [Measured timeline](docs/oidc-example/comparison.md) · [JSON evidence](docs/oidc-example/comparison.json) · [Compose quickstart and method](docs/keycloak-logout.md)
 
+## Back-channel logout and offline validation
+
+With a genuine Keycloak logout notification, an offline resource can deny the logged-out session once it sees the invalidation. In the delayed handoff variant, the target could still commit after both callback receipt and the administrator’s reply. Once invalidation reached the resource server, the target’s session-aware requests were denied and the unrelated session continued to commit. The ordinary offline and introspection paths provide independent baselines.
+
+[Architecture decision and quickstart](docs/backchannel-logout.md) · [Measured timeline](docs/backchannel-example/comparison.md) · [JSON evidence](docs/backchannel-example/comparison.json)
+
 ## Architecture
 
 ```mermaid

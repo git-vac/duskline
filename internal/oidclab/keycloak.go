@@ -188,11 +188,13 @@ func (p provider) verifyVersion(ctx context.Context, admin string) error {
 
 type fixture struct {
 	realm, userID, password string
+	loginName, callbackURL  string
+	controlPassword         string
 	session, resource       clientCredentials
 }
 
 func newFixture(run string) fixture {
-	return fixture{realm: "duskline-" + run, password: rand.Text(),
+	return fixture{realm: "duskline-" + run, loginName: username, password: rand.Text(),
 		session: clientCredentials{sessionClientID, rand.Text()}, resource: clientCredentials{resourceClientID, rand.Text()}}
 }
 
@@ -206,19 +208,29 @@ func (p provider) create(ctx context.Context, admin string, f fixture) error {
 	session["defaultClientScopes"] = []string{"basic"}
 	session["protocolMappers"] = []map[string]any{{"name": "resource audience", "protocol": "openid-connect", "protocolMapper": "oidc-audience-mapper",
 		"config": map[string]string{"included.client.audience": f.resource.id, "access.token.claim": "true", "introspection.token.claim": "true"}}}
+	if f.callbackURL != "" {
+		session["frontchannelLogout"] = false
+		session["attributes"] = map[string]string{"backchannel.logout.url": f.callbackURL,
+			"backchannel.logout.session.required": "true", "backchannel.logout.revoke.offline.tokens": "false"}
+	}
+	user := func(name, password string) map[string]any {
+		return map[string]any{"username": name, "firstName": "Test", "lastName": "Engineer", "email": name + "@example.invalid",
+			"emailVerified": true, "enabled": true, "credentials": []map[string]any{{"type": "password", "value": password, "temporary": false}}}
+	}
+	users := []map[string]any{user(f.loginName, f.password)}
+	if f.controlPassword != "" {
+		users = append(users, user(controlName, f.controlPassword))
+	}
 	realm := map[string]any{"realm": f.realm, "enabled": true, "sslRequired": "none", "defaultSignatureAlgorithm": "RS256",
 		"accessTokenLifespan": accessLifetime, "ssoSessionIdleTimeout": 600, "ssoSessionMaxLifespan": 900, "revokeRefreshToken": false,
-		"clients": []map[string]any{session, confidential(f.resource, false)}, "users": []map[string]any{{
-			"username": username, "firstName": "Test", "lastName": "Engineer", "email": "engineer@example.invalid", "emailVerified": true,
-			"enabled": true, "credentials": []map[string]any{{"type": "password", "value": f.password, "temporary": false}},
-		}}}
+		"clients": []map[string]any{session, confidential(f.resource, false)}, "users": users}
 	status, err := p.call(ctx, http.MethodPost, "/admin/realms", admin, realm, nil)
 	return requireHTTP(status, http.StatusCreated, err)
 }
 
 func (p provider) userID(ctx context.Context, admin string, f fixture) (string, error) {
 	var users []struct{ ID string }
-	status, err := p.call(ctx, http.MethodGet, adminPath(f.realm)+"/users?username="+url.QueryEscape(username)+"&exact=true", admin, nil, &users)
+	status, err := p.call(ctx, http.MethodGet, adminPath(f.realm)+"/users?username="+url.QueryEscape(f.loginName)+"&exact=true", admin, nil, &users)
 	if err := requireHTTP(status, http.StatusOK, err); err != nil {
 		return "", err
 	}
@@ -233,7 +245,7 @@ func (f fixture) userPath() string { return adminPath(f.realm) + "/users/" + url
 func (p provider) loginUser(ctx context.Context, f fixture) (tokenResponse, error) {
 	response, status, err := p.token(ctx, f.realm, url.Values{
 		"grant_type": {"password"}, "client_id": {f.session.id}, "client_secret": {f.session.secret},
-		"scope": {"openid"}, "username": {username}, "password": {f.password},
+		"scope": {"openid"}, "username": {f.loginName}, "password": {f.password},
 	})
 	if err := requireHTTP(status, http.StatusOK, err); err != nil {
 		return tokenResponse{}, err
