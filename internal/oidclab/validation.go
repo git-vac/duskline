@@ -74,13 +74,7 @@ func (p provider) verifier(ctx context.Context, f fixture) (verifier, error) {
 
 func (v verifier) verify(raw string, clock time.Time) (accessClaims, Decision) {
 	var claims accessClaims
-	token, err := jwt.ParseWithClaims(raw, &claims, func(token *jwt.Token) (any, error) {
-		kid, _ := token.Header["kid"].(string)
-		if key := v.keys[kid]; key != nil {
-			return key, nil
-		}
-		return nil, errors.New("unknown signing key")
-	}, jwt.WithValidMethods([]string{"RS256"}), jwt.WithIssuer(v.issuer), jwt.WithAudience(resourceClientID),
+	token, err := jwt.ParseWithClaims(raw, &claims, v.key, jwt.WithValidMethods([]string{"RS256"}), jwt.WithIssuer(v.issuer), jwt.WithAudience(resourceClientID),
 		jwt.WithSubject(v.subject), jwt.WithExpirationRequired(), jwt.WithIssuedAt(), jwt.WithStrictDecoding(),
 		jwt.WithTimeFunc(func() time.Time { return clock }))
 	if err != nil || !token.Valid {
@@ -112,6 +106,14 @@ func (v verifier) verify(raw string, clock time.Time) (accessClaims, Decision) {
 		return accessClaims{}, Decision{Outcome: denied, Reason: "local_access_profile_invalid"}
 	}
 	return claims, Decision{Outcome: allowed, Reason: "signature_and_claims_valid"}
+}
+
+func (v verifier) key(token *jwt.Token) (any, error) {
+	kid, _ := token.Header["kid"].(string)
+	if key := v.keys[kid]; key != nil {
+		return key, nil
+	}
+	return nil, errors.New("unknown signing key")
 }
 
 func tokenFingerprint(raw string) string {
