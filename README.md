@@ -73,6 +73,12 @@ docker compose run --rm duskline experiment --scenario cache --out /results/cach
 
 The paired runs use identical pre-admitted jobs. Uncached execution revalidation denied the first probe after confirmed revocation. A warm worker with a fixed **8-second** cache still committed a job at **+4 seconds** and first denied one at **+6 seconds** after revocation, on the exact TTL boundary. The observed transition lies in **(4 s, 6 s]** in simulated time. Fresh access, a cold worker, and the unrelated tenant’s scope remained denied. A separate control showed that an earlier grant expiry caps the cache lifetime. [Measured cache comparison](docs/cache-example/comparison.md) · [JSON evidence](docs/cache-example/comparison.json) · [Method and verification](docs/cached-authorization.md)
 
+## Local Keycloak logout
+
+The opt-in OIDC experiment uses a pinned Keycloak container and a fresh realm per run. Both paths accepted the same signed access token before admin user logout. Offline validation continued to accept it through the sampled window, while Keycloak introspection reported it inactive at every post-logout probe. The independent database observer saw four additional effects only on the offline path. The original online session disappeared and the original refresh token’s grant returned `invalid_grant`.
+
+[Measured timeline](docs/oidc-example/comparison.md) · [JSON evidence](docs/oidc-example/comparison.json) · [Compose quickstart and method](docs/keycloak-logout.md)
+
 ## Architecture
 
 ```mermaid
