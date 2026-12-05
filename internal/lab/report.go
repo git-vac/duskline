@@ -197,7 +197,7 @@ func (c Comparison) Markdown() string {
 			continue
 		}
 		if expiry {
-			fmt.Fprintf(&out, "Simulated deadline `%s`.\n\n", simulatedTime(&r.Snapshot.ExpiresAt))
+			fmt.Fprintf(&out, "Simulated deadline `%s`.\n\n", formatUTC(&r.Snapshot.ExpiresAt))
 			out.WriteString("| Seq | Predecessor | Recorded UTC | Simulated authorization time | Job | Principal | Component | Event | Outcome |\n| ---: | ---: | --- | --- | --- | --- | --- | --- | --- |\n")
 		} else {
 			out.WriteString("| Seq | Predecessor | Recorded UTC | Job | Principal | Component | Event | Outcome |\n| ---: | ---: | --- | --- | --- | --- | --- | --- |\n")
@@ -209,7 +209,7 @@ func (c Comparison) Markdown() string {
 			}
 			fmt.Fprintf(&out, "| %d | %s | %s |", event.Seq, cause, event.RecordedAt.UTC().Format("2006-01-02 15:04:05.000000"))
 			if expiry {
-				fmt.Fprintf(&out, " %s |", simulatedTime(event.SimulatedAt))
+				fmt.Fprintf(&out, " %s |", formatUTC(event.SimulatedAt))
 			}
 			fmt.Fprintf(&out, " %s | %s | %s | `%s` | %s |\n", event.JobID, event.Principal, event.Component, event.Name, event.Outcome)
 		}

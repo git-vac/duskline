@@ -46,6 +46,25 @@ jobs:
             done
           done
           jq -s -e 'map(.results[].run_id) | unique | length == 6' results/{expiry-first,expiry-second}/comparison.json
+      - name: Reproduce and inspect cached authorization twice
+        run: |
+          docker compose run --rm duskline experiment --scenario cache --out /results/cache-first
+          docker compose run --rm duskline experiment --scenario cache --out /results/cache-second
+          for report in results/{cache-first,cache-second}/comparison.json; do
+            jq -e '
+              .scenario == "cached_authorization" and .ttl_seconds == 8 and .cadence_seconds == 2 and
+              [.results[] | [.variant, .contract, .policy]] ==
+              [["uncached", "matched", "satisfied"], ["cached", "matched", "violated"], ["grant_ceiling", "matched", "satisfied"]] and
+              (.results[0].observed_window | .bound == "upper" and .last_success_seconds == null and .first_denial_seconds == 0) and
+              (.results[1].observed_window | .bound == "bracket" and .last_success_seconds == 4 and .first_denial_seconds == 6) and
+              (.results[1].samples | map(.authorization_source) == ["cache_hit", "cache_hit", "cache_hit", "cache_miss", "cache_miss"]) and
+              (.results[2].samples | map(.observed_effect) == [true, false, false])' "$report"
+            for run in $(jq -r '.results[].run_id' "$report"); do
+              docker compose run --rm duskline inspect --run "$run" |
+                jq -e '.contract == "matched" and .observer_snapshot.counters_by_tenant.unrelated == 0'
+            done
+          done
+          jq -s -e 'map(.results[].run_id) | unique | length == 6' results/{cache-first,cache-second}/comparison.json
       - name: Remove the disposable database
         if: always()
         run: docker compose down --volumes

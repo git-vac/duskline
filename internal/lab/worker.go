@@ -9,7 +9,9 @@ import (
 )
 
 type Worker struct {
-	DB DB
+	DB    DB
+	name  string
+	cache *grantCache
 	// The expiry experiment and lock test stop here while the transaction holds its locks.
 	beforeEffect func(context.Context, effectCheckpoint) (*int64, error)
 }
@@ -31,6 +33,7 @@ func (w Worker) Process(ctx context.Context, run, id string, release *int64) (Jo
 	ctx, span := operationSpan(ctx, "worker.process", run, id)
 	defer span.End()
 	job := Job{ID: id}
+	var fill *cacheEntry
 	err := transact(ctx, w.DB, pgx.TxOptions{IsoLevel: pgx.ReadCommitted}, func(tx pgx.Tx) error {
 		var mode Mode
 		err := tx.QueryRow(ctx, `SELECT j.principal, j.tenant, j.resource, j.status, j.accepted_seq, j.finished_seq, r.mode
@@ -55,19 +58,21 @@ func (w Worker) Process(ctx context.Context, run, id string, release *int64) (Jo
 		}
 		decision := grantDecision{outcome: "carried"}
 		if mode == Execution {
-			decision, err = lockAndCheckGrant(ctx, tx, run, job.Scope)
+			decision, fill, err = w.authorize(ctx, tx, run, job.Scope)
 			if err != nil {
 				return err
 			}
 		}
 		event.Name, event.Outcome, event.Cause = "execution_authorization", decision.outcome, &dequeued
 		event.SimulatedAt = decision.simulatedAt
+		event.Cache = w.cacheEvidence(job.Scope, decision)
 		authorized, err := record(ctx, tx, event)
 		if err != nil {
 			return err
 		}
 		job.Status = "denied"
 		event.SimulatedAt = nil
+		event.Cache = nil
 		if decision.outcome == "valid" || decision.outcome == "carried" {
 			if w.beforeEffect != nil {
 				release, err := w.beforeEffect(ctx, effectCheckpoint{pid: tx.Conn().PgConn().PID(), decision: decision})
@@ -96,6 +101,9 @@ func (w Worker) Process(ctx context.Context, run, id string, release *int64) (Jo
 			WHERE run_id = $1 AND id = $2`, run, id, job.Status, finished)
 		return err
 	})
+	if err == nil && fill != nil {
+		w.cache.store(cacheKey{run: run, scope: job.Scope}, *fill)
+	}
 	return job, err
 }
 
