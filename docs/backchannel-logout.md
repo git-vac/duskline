@@ -23,13 +23,15 @@ The immediate case applies the invalidation before the relying party replies. Th
 
 Missing or rejected callbacks are reported separately from resource decisions. An introspection outage is unavailable evidence. A valid local session can still authorize while the handoff is pending. A confirmed session-aware denial requires a matching invalidation and an independent read showing the probe had no committed effect.
 
+In the first Compose verification, Keycloak returned HTTP 204 and its session query found no target session, but the callback listener observed zero attempts in the second realm. The session-aware path still committed after the response while introspection denied. The run was inconclusive for local invalidation. Subsequent comparisons keep one listener across the two realm-specific routes. [Initial Compose verification](https://github.com/git-vac/duskline/actions/runs/47566359962/job/145818897083)
+
 ## Run and inspect
 
-Use the [local Keycloak setup](keycloak-logout.md#run-with-compose) through the build step, then run the comparison twice. `--use-aliases` makes the short-lived relying-party listener reachable at `oidc:8081` on the Compose network. The optional profile publishes neither service to the host. A native run uses an ephemeral loopback callback port.
+Use the [local Keycloak setup](keycloak-logout.md#run-with-compose) through the build step, then run the comparison twice. Each invocation uses a distinct container name as its callback host on the Compose network and keeps one listener active across its two realm-specific callback paths. This gives Keycloak a stable destination within each invocation. The optional profile publishes neither service to the host. A native run uses an ephemeral loopback callback port.
 
 ```sh
-docker compose run --rm --use-aliases oidc experiment --scenario backchannel --out /results/backchannel-first
-docker compose run --rm --use-aliases oidc experiment --scenario backchannel --out /results/backchannel-second
+docker compose run --rm --name duskline-rp-first -e DUSKLINE_BACKCHANNEL_HOST=duskline-rp-first oidc experiment --scenario backchannel --out /results/backchannel-first
+docker compose run --rm --name duskline-rp-second -e DUSKLINE_BACKCHANNEL_HOST=duskline-rp-second oidc experiment --scenario backchannel --out /results/backchannel-second
 docker compose run --rm oidc inspect --run RESOURCE_RUN_ID
 docker compose --profile oidc down --volumes
 ```

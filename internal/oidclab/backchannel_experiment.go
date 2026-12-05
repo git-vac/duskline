@@ -70,8 +70,20 @@ type enrolledSubject struct {
 
 func (e Experiment) Backchannel(ctx context.Context) BackchannelComparison {
 	comparison := BackchannelComparison{SchemaVersion: 1, Scenario: "keycloak_backchannel_logout", Provider: "Keycloak " + Version}
+	p, err := newProvider(e.Config.URL)
+	if err != nil {
+		comparison.Cases = []BackchannelCase{{Status: "inconclusive", CallbackState: "unsampled", Problem: err.Error()}}
+		return comparison
+	}
+	defer p.client.CloseIdleConnections()
+	listener, err := listenForLogout(p.base == "http://keycloak:8080", e.Config.CallbackHost)
+	if err != nil {
+		comparison.Cases = []BackchannelCase{{Status: "inconclusive", CallbackState: "unsampled", Problem: err.Error()}}
+		return comparison
+	}
+	defer listener.server.Close()
 	for _, variant := range []string{"immediate", "delayed"} {
-		comparison.Cases = append(comparison.Cases, e.backchannelCase(ctx, variant))
+		comparison.Cases = append(comparison.Cases, e.backchannelCase(ctx, p, listener, variant))
 	}
 	return comparison
 }
@@ -81,7 +93,7 @@ func (r BackchannelComparison) Complete() bool {
 		r.Cases[0].Cleanup == "deleted" && r.Cases[1].Cleanup == "deleted"
 }
 
-func (e Experiment) backchannelCase(ctx context.Context, variant string) (result BackchannelCase) {
+func (e Experiment) backchannelCase(ctx context.Context, p provider, listener logoutListener, variant string) (result BackchannelCase) {
 	root := RunPrefix + "backchannel-" + strings.ToLower(rand.Text())
 	f := newFixture(root)
 	result = BackchannelCase{Variant: variant, Realm: f.realm, Status: "inconclusive", CallbackState: "unsampled"}
@@ -89,11 +101,6 @@ func (e Experiment) backchannelCase(ctx context.Context, variant string) (result
 	if delayed {
 		result.DelayMS = handoffDelay.Milliseconds()
 	}
-	p, err := newProvider(e.Config.URL)
-	if err != nil {
-		return result.fail("configure Keycloak", err)
-	}
-	defer p.client.CloseIdleConnections()
 	if e.Config.AdminUsername == "" || e.Config.AdminPassword == "" {
 		return result.fail("set the disposable bootstrap administrator environment variables", nil)
 	}
@@ -109,13 +116,10 @@ func (e Experiment) backchannelCase(ctx context.Context, variant string) (result
 		return result.fail("verify pinned Keycloak version", err)
 	}
 	rp := newRelyingParty(delayed)
-	server, callbackURL, err := listenForLogout(rp, p.base == "http://keycloak:8080")
-	if err != nil {
-		return result.fail("start the relying party", err)
-	}
-	defer server.Close()
-	result.ListenerReady = utcNow()
-	f.callbackURL, f.controlPassword = callbackURL, rand.Text()
+	path := callbackPath + "/" + root
+	listener.mux.Handle(path, rp)
+	result.ListenerReady = &listener.ready
+	f.callbackURL, f.controlPassword = listener.origin+path, rand.Text()
 	if err := p.create(ctx, admin, f); err != nil {
 		return result.fail("register the callback in a disposable realm", err)
 	}

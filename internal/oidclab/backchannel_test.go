@@ -108,6 +108,44 @@ func TestSessionViewOrdersEffectAndInvalidation(t *testing.T) {
 	}
 }
 
+func TestListenerIsolatesRealmCallbackRoutes(t *testing.T) {
+	if _, err := listenForLogout(true, "other-service"); err == nil {
+		t.Fatal("accepted a callback host outside the Compose experiment names")
+	}
+	listener, err := listenForLogout(false, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.server.Close() })
+	first, second := newRelyingParty(false), newRelyingParty(true)
+	listener.mux.Handle(callbackPath+"/first", first)
+	listener.mux.Handle(callbackPath+"/second", second)
+	client := &http.Client{Timeout: time.Second}
+	for _, route := range []struct {
+		name string
+		want int
+	}{
+		{"first", http.StatusBadRequest},
+		{"unregistered", http.StatusNotFound},
+		{"second", http.StatusBadRequest},
+	} {
+		response, err := client.Post(listener.origin+callbackPath+"/"+route.name, "text/plain", strings.NewReader("invalid form"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = response.Body.Close()
+		if response.StatusCode != route.want || !response.Close {
+			t.Fatalf("route %s returned HTTP %d with close=%t", route.name, response.StatusCode, response.Close)
+		}
+	}
+	for _, rp := range []*relyingParty{first, second} {
+		attempts, rejections, _ := rp.counts()
+		if attempts != 1 || rejections != 1 {
+			t.Fatalf("realm recorded %d attempts and %d rejections", attempts, rejections)
+		}
+	}
+}
+
 func TestMissingCallbackLeavesUnsampledCheckpoints(t *testing.T) {
 	applied := true
 	r := BackchannelCase{Status: "inconclusive", CallbackState: "missing", Checkpoints: []Checkpoint{{

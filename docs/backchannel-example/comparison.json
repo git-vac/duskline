@@ -5,31 +5,31 @@
   "cases": [
     {
       "variant": "immediate",
-      "realm": "duskline-oidc-backchannel-u4jlh3uicxcy3ddgpylc435rd4",
+      "realm": "duskline-oidc-backchannel-nc4q2ku2lmfjukzqlln3wfu5ps",
       "status": "complete",
-      "master_discovery_ready_utc": "2026-12-05T20:34:28.3504729Z",
-      "rp_listener_ready_utc": "2026-12-05T20:34:28.5927147Z",
-      "realm_and_jwks_ready_utc": "2026-12-05T20:34:29.7781526Z",
+      "master_discovery_ready_utc": "2026-12-05T20:45:49.0811144Z",
+      "rp_listener_ready_utc": "2026-12-05T20:45:48.7503528Z",
+      "realm_and_jwks_ready_utc": "2026-12-05T20:45:52.3596801Z",
       "subjects": {
         "control": {
-          "run_id": "oidc-backchannel-u4jlh3uicxcy3ddgpylc435rd4-control",
-          "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-          "access_expires_at_provider_utc": "2026-12-05T20:36:29Z",
+          "run_id": "oidc-backchannel-nc4q2ku2lmfjukzqlln3wfu5ps-control",
+          "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+          "access_expires_at_provider_utc": "2026-12-05T20:47:52Z",
           "session_before": {
-            "recorded_at_utc": "2026-12-05T20:34:29.751189Z",
+            "recorded_at_utc": "2026-12-05T20:45:52.3513788Z",
             "online_sessions": 1,
             "original_session_visible": true,
             "http_status": 200
           },
           "session_after": {
-            "recorded_at_utc": "2026-12-05T20:34:29.9035284Z",
+            "recorded_at_utc": "2026-12-05T20:45:52.8494166Z",
             "online_sessions": 1,
             "original_session_visible": true,
             "http_status": 200
           },
           "final_observer": {
             "introspection": {
-              "database_observed_at_utc": "2026-12-05T20:34:29.903703Z",
+              "database_observed_at_utc": "2026-12-05T20:45:52.850583Z",
               "counter": 3,
               "effect_probe_ids": [
                 0,
@@ -38,7 +38,7 @@
               ]
             },
             "offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:29.903703Z",
+              "database_observed_at_utc": "2026-12-05T20:45:52.850583Z",
               "counter": 4,
               "effect_probe_ids": [
                 0,
@@ -48,7 +48,7 @@
               ]
             },
             "session_offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:29.903703Z",
+              "database_observed_at_utc": "2026-12-05T20:45:52.850583Z",
               "counter": 4,
               "effect_probe_ids": [
                 0,
@@ -60,31 +60,31 @@
           }
         },
         "target": {
-          "run_id": "oidc-backchannel-u4jlh3uicxcy3ddgpylc435rd4-target",
-          "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-          "access_expires_at_provider_utc": "2026-12-05T20:36:29Z",
+          "run_id": "oidc-backchannel-nc4q2ku2lmfjukzqlln3wfu5ps-target",
+          "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+          "access_expires_at_provider_utc": "2026-12-05T20:47:52Z",
           "session_before": {
-            "recorded_at_utc": "2026-12-05T20:34:29.6528094Z",
+            "recorded_at_utc": "2026-12-05T20:45:52.1139464Z",
             "online_sessions": 1,
             "original_session_visible": true,
             "http_status": 200
           },
           "session_after": {
-            "recorded_at_utc": "2026-12-05T20:34:29.8965455Z",
+            "recorded_at_utc": "2026-12-05T20:45:52.8369382Z",
             "online_sessions": 0,
             "original_session_visible": false,
             "http_status": 200
           },
           "final_observer": {
             "introspection": {
-              "database_observed_at_utc": "2026-12-05T20:34:29.896711Z",
+              "database_observed_at_utc": "2026-12-05T20:45:52.837198Z",
               "counter": 1,
               "effect_probe_ids": [
                 0
               ]
             },
             "offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:29.896711Z",
+              "database_observed_at_utc": "2026-12-05T20:45:52.837198Z",
               "counter": 4,
               "effect_probe_ids": [
                 0,
@@ -94,7 +94,7 @@
               ]
             },
             "session_offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:29.896711Z",
+              "database_observed_at_utc": "2026-12-05T20:45:52.837198Z",
               "counter": 1,
               "effect_probe_ids": [
                 0
@@ -104,21 +104,21 @@
         }
       },
       "admin_logout": {
-        "request_at_utc": "2026-12-05T20:34:29.8405346Z",
-        "reply_at_utc": "2026-12-05T20:34:29.8568643Z",
+        "request_at_utc": "2026-12-05T20:45:52.5036285Z",
+        "reply_at_utc": "2026-12-05T20:45:52.7495308Z",
         "http_status": 204
       },
       "callback": {
-        "received_at_utc": "2026-12-05T20:34:29.8510181Z",
-        "rp_session_closed_at_utc": "2026-12-05T20:34:29.8510181Z",
-        "logout_fingerprint_sha256_prefix": "68a884b5c2bd851ca14bffb0",
+        "received_at_utc": "2026-12-05T20:45:52.6486965Z",
+        "rp_session_closed_at_utc": "2026-12-05T20:45:52.6486965Z",
+        "logout_fingerprint_sha256_prefix": "08b0138866007f52d1dfcd0f",
         "subject_role": "target",
         "callback_http_status": 200
       },
       "callback_state": "verified",
       "callback_http_attempts": 1,
       "callback_http_rejections": 0,
-      "resource_invalidation_visible_utc": "2026-12-05T20:34:29.8510181Z",
+      "resource_invalidation_visible_utc": "2026-12-05T20:45:52.6486965Z",
       "simulated_handoff_delay_ms": 0,
       "receipt_to_visibility_ms": 0,
       "replay_result": "duplicate_ignored",
@@ -130,20 +130,20 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.833005Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8335094Z",
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.4876567Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.4876567Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.833342Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.487281Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.833957Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.489614Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -153,20 +153,20 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8340741Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8340741Z",
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.4909473Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.4909473Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.834141Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.489933Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.834795Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.491777Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -176,21 +176,21 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8347465Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8399215Z",
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.4923011Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.5028637Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.834964Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.49232Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.840606Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.503878Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -202,20 +202,20 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8134713Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8134713Z",
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.4473915Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.4473915Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.813219Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.446914Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.824546Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.451344Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -225,20 +225,20 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8247684Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8247684Z",
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.452982Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.4534866Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.824982Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.452924Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.825861Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.457954Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -248,21 +248,21 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8262104Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8319942Z",
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.4584652Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.4849715Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.826109Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.458347Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.833164Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.486769Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -280,22 +280,22 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8527315Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8527315Z",
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.6566749Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.6571897Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.852623Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.657042Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.85319Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.657757Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -306,22 +306,22 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.85333Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.85333Z",
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.6607685Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.6617685Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.853406Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.660601Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.853998Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.662997Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -334,22 +334,22 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8515443Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8515443Z",
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.649697Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.649697Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.851394Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.650058Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.852037Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.656263Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -360,22 +360,22 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8521726Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8521726Z",
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.6566749Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.6566749Z",
                 "decision": {
                   "outcome": "denied",
                   "reason": "local_session_invalidated"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.852251Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.656682Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.852478Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.656915Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -393,16 +393,16 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8647991Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8653449Z",
-                "started_after_logout_reply_ms": 7,
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.7801103Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.7801103Z",
+                "started_after_logout_reply_ms": 30,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.865127Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.780105Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -410,7 +410,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.865954Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.780839Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -422,16 +422,16 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8667415Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8667415Z",
-                "started_after_logout_reply_ms": 9,
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.7806347Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.7811466Z",
+                "started_after_logout_reply_ms": 31,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.866475Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.781017Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -439,7 +439,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.868731Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.781674Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -451,24 +451,24 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8686581Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8737047Z",
-                "started_after_logout_reply_ms": 11,
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.7818287Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.7903996Z",
+                "started_after_logout_reply_ms": 32,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.869037Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.781833Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.876176Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.791851Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -481,16 +481,16 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8568643Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8568643Z",
-                "started_after_logout_reply_ms": 0,
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.7640422Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.7650427Z",
+                "started_after_logout_reply_ms": 14,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.857033Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.749751Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -498,7 +498,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.85855Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.767278Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -510,23 +510,23 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8584715Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8584715Z",
-                "started_after_logout_reply_ms": 1,
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.7680434Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.7680434Z",
+                "started_after_logout_reply_ms": 18,
                 "decision": {
                   "outcome": "denied",
                   "reason": "local_session_invalidated"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.858763Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.767758Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.859014Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.768764Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -536,24 +536,24 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8589947Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8647991Z",
-                "started_after_logout_reply_ms": 2,
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.7690424Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.7795635Z",
+                "started_after_logout_reply_ms": 19,
                 "decision": {
                   "outcome": "denied",
                   "reason": "provider_inactive",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.85919Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.76905Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.864932Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.779904Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -571,16 +571,16 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.88218Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8826922Z",
-                "started_after_logout_reply_ms": 25,
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.8086935Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.8086935Z",
+                "started_after_logout_reply_ms": 59,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.882523Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.80858Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -589,7 +589,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.884114Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.810102Z",
                   "counter": 4,
                   "effect_probe_ids": [
                     0,
@@ -602,16 +602,16 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8840654Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8840654Z",
-                "started_after_logout_reply_ms": 27,
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.8124677Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.8124677Z",
+                "started_after_logout_reply_ms": 62,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.884284Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.811098Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -620,7 +620,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.885103Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.814849Z",
                   "counter": 4,
                   "effect_probe_ids": [
                     0,
@@ -633,17 +633,17 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "ca5cf927af869d7a621dbec6",
-                "started_at_utc": "2026-12-05T20:34:29.8850166Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8904398Z",
-                "started_after_logout_reply_ms": 28,
+                "access_fingerprint_sha256_prefix": "ffe873d9c1e919f08b23822f",
+                "started_at_utc": "2026-12-05T20:45:52.8152249Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.8240922Z",
+                "started_after_logout_reply_ms": 65,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.885335Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.815111Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -651,7 +651,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.891551Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.826382Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -665,16 +665,16 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8760961Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.8760961Z",
-                "started_after_logout_reply_ms": 19,
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.7917577Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.792264Z",
+                "started_after_logout_reply_ms": 42,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.876367Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.792145Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -683,7 +683,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.876918Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.793365Z",
                   "counter": 4,
                   "effect_probe_ids": [
                     0,
@@ -696,23 +696,23 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.876874Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.876874Z",
-                "started_after_logout_reply_ms": 20,
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.7952709Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.7952709Z",
+                "started_after_logout_reply_ms": 45,
                 "decision": {
                   "outcome": "denied",
                   "reason": "local_session_invalidated"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.877075Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.793569Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.877292Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.795662Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -722,24 +722,24 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "194c89312228ecf32a270421",
-                "started_at_utc": "2026-12-05T20:34:29.8773973Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:29.88218Z",
-                "started_after_logout_reply_ms": 20,
+                "access_fingerprint_sha256_prefix": "cc30fe4a4d58e52ceee01df7",
+                "started_at_utc": "2026-12-05T20:45:52.795798Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:52.8059804Z",
+                "started_after_logout_reply_ms": 46,
                 "decision": {
                   "outcome": "denied",
                   "reason": "provider_inactive",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.87744Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.795867Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:29.882319Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:52.806361Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -755,31 +755,31 @@
     },
     {
       "variant": "delayed",
-      "realm": "duskline-oidc-backchannel-iebyoyq4cbjhsb3ihvb77xoedm",
+      "realm": "duskline-oidc-backchannel-sabwlb223hdoe44qzrip7ykltr",
       "status": "complete",
-      "master_discovery_ready_utc": "2026-12-05T20:34:30.2526091Z",
-      "rp_listener_ready_utc": "2026-12-05T20:34:30.4689419Z",
-      "realm_and_jwks_ready_utc": "2026-12-05T20:34:31.5949984Z",
+      "master_discovery_ready_utc": "2026-12-05T20:45:54.2545384Z",
+      "rp_listener_ready_utc": "2026-12-05T20:45:48.7503528Z",
+      "realm_and_jwks_ready_utc": "2026-12-05T20:45:56.0166705Z",
       "subjects": {
         "control": {
-          "run_id": "oidc-backchannel-iebyoyq4cbjhsb3ihvb77xoedm-control",
-          "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-          "access_expires_at_provider_utc": "2026-12-05T20:36:31Z",
+          "run_id": "oidc-backchannel-sabwlb223hdoe44qzrip7ykltr-control",
+          "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+          "access_expires_at_provider_utc": "2026-12-05T20:47:55Z",
           "session_before": {
-            "recorded_at_utc": "2026-12-05T20:34:31.5652772Z",
+            "recorded_at_utc": "2026-12-05T20:45:55.9979278Z",
             "online_sessions": 1,
             "original_session_visible": true,
             "http_status": 200
           },
           "session_after": {
-            "recorded_at_utc": "2026-12-05T20:34:32.1563104Z",
+            "recorded_at_utc": "2026-12-05T20:45:56.7668829Z",
             "online_sessions": 1,
             "original_session_visible": true,
             "http_status": 200
           },
           "final_observer": {
             "introspection": {
-              "database_observed_at_utc": "2026-12-05T20:34:32.156477Z",
+              "database_observed_at_utc": "2026-12-05T20:45:56.767527Z",
               "counter": 3,
               "effect_probe_ids": [
                 0,
@@ -788,7 +788,7 @@
               ]
             },
             "offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:32.156477Z",
+              "database_observed_at_utc": "2026-12-05T20:45:56.767527Z",
               "counter": 4,
               "effect_probe_ids": [
                 0,
@@ -798,7 +798,7 @@
               ]
             },
             "session_offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:32.156477Z",
+              "database_observed_at_utc": "2026-12-05T20:45:56.767527Z",
               "counter": 4,
               "effect_probe_ids": [
                 0,
@@ -810,31 +810,31 @@
           }
         },
         "target": {
-          "run_id": "oidc-backchannel-iebyoyq4cbjhsb3ihvb77xoedm-target",
-          "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-          "access_expires_at_provider_utc": "2026-12-05T20:36:31Z",
+          "run_id": "oidc-backchannel-sabwlb223hdoe44qzrip7ykltr-target",
+          "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+          "access_expires_at_provider_utc": "2026-12-05T20:47:55Z",
           "session_before": {
-            "recorded_at_utc": "2026-12-05T20:34:31.4877467Z",
+            "recorded_at_utc": "2026-12-05T20:45:55.8358319Z",
             "online_sessions": 1,
             "original_session_visible": true,
             "http_status": 200
           },
           "session_after": {
-            "recorded_at_utc": "2026-12-05T20:34:32.1489009Z",
+            "recorded_at_utc": "2026-12-05T20:45:56.7603533Z",
             "online_sessions": 0,
             "original_session_visible": false,
             "http_status": 200
           },
           "final_observer": {
             "introspection": {
-              "database_observed_at_utc": "2026-12-05T20:34:32.149037Z",
+              "database_observed_at_utc": "2026-12-05T20:45:56.760496Z",
               "counter": 1,
               "effect_probe_ids": [
                 0
               ]
             },
             "offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:32.149037Z",
+              "database_observed_at_utc": "2026-12-05T20:45:56.760496Z",
               "counter": 4,
               "effect_probe_ids": [
                 0,
@@ -844,7 +844,7 @@
               ]
             },
             "session_offline": {
-              "database_observed_at_utc": "2026-12-05T20:34:32.149037Z",
+              "database_observed_at_utc": "2026-12-05T20:45:56.760496Z",
               "counter": 3,
               "effect_probe_ids": [
                 0,
@@ -856,23 +856,23 @@
         }
       },
       "admin_logout": {
-        "request_at_utc": "2026-12-05T20:34:31.6127069Z",
-        "reply_at_utc": "2026-12-05T20:34:31.6306164Z",
+        "request_at_utc": "2026-12-05T20:45:56.0925198Z",
+        "reply_at_utc": "2026-12-05T20:45:56.1153053Z",
         "http_status": 204
       },
       "callback": {
-        "received_at_utc": "2026-12-05T20:34:31.6242251Z",
-        "rp_session_closed_at_utc": "2026-12-05T20:34:31.6242251Z",
-        "logout_fingerprint_sha256_prefix": "5d70e00f6d82608d75dfe340",
+        "received_at_utc": "2026-12-05T20:45:56.1074956Z",
+        "rp_session_closed_at_utc": "2026-12-05T20:45:56.1074956Z",
+        "logout_fingerprint_sha256_prefix": "560f933537fe6156133c1046",
         "subject_role": "target",
         "callback_http_status": 200
       },
       "callback_state": "verified",
       "callback_http_attempts": 1,
       "callback_http_rejections": 0,
-      "resource_invalidation_visible_utc": "2026-12-05T20:34:32.1250739Z",
+      "resource_invalidation_visible_utc": "2026-12-05T20:45:56.6085687Z",
       "simulated_handoff_delay_ms": 500,
-      "receipt_to_visibility_ms": 500,
+      "receipt_to_visibility_ms": 501,
       "replay_result": "duplicate_ignored",
       "checkpoints": [
         {
@@ -882,20 +882,20 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.6041148Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6041148Z",
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.0503348Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.0503348Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.60439Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.050794Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.605022Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.057836Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -905,20 +905,20 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.6053117Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6053117Z",
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.0622351Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.0622351Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.605196Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.061435Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.605791Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.063189Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -928,21 +928,21 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.6066926Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6117097Z",
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.0633428Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.0763493Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.6066Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.063362Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.612834Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.092038Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -954,20 +954,20 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.5953086Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.5953086Z",
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.0166705Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.0166705Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.595528Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.017016Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.596169Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.018044Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -977,20 +977,20 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.5961226Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.5961226Z",
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.0176696Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.0176696Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.596353Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.018264Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.596907Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.021137Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -1000,21 +1000,21 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.5968539Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6035917Z",
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.0211103Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.0295955Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.59707Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.021332Z",
                   "counter": 0,
                   "effect_probe_ids": []
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.604193Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.039932Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -1032,22 +1032,22 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.6316151Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6316151Z",
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.1269096Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1269096Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.632056Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.127137Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.633085Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.14458Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1058,22 +1058,22 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.6335432Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6339078Z",
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.1448944Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1448944Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.633348Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.144831Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.634444Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.151937Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1086,22 +1086,22 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.6266077Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6266077Z",
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.1106864Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1106864Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.626057Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.108086Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.627878Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.116618Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1112,22 +1112,22 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.6276159Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6286154Z",
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.1166741Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1172019Z",
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.628166Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.116837Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.631756Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.126882Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1146,16 +1146,16 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.6477486Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6477486Z",
-                "started_after_logout_reply_ms": 17,
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.1963614Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1963614Z",
+                "started_after_logout_reply_ms": 81,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.647888Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.196355Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1163,7 +1163,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.649432Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.213918Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1175,16 +1175,16 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.649829Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.649829Z",
-                "started_after_logout_reply_ms": 19,
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.2142284Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.2142284Z",
+                "started_after_logout_reply_ms": 98,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.650037Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.21414Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1192,7 +1192,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.650728Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.224402Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1204,24 +1204,24 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:31.6508888Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6573462Z",
-                "started_after_logout_reply_ms": 20,
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.224962Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.2328089Z",
+                "started_after_logout_reply_ms": 109,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.650988Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.224616Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.659248Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.234663Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1234,16 +1234,16 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.6351532Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6372229Z",
-                "started_after_logout_reply_ms": 4,
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.1522431Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1532782Z",
+                "started_after_logout_reply_ms": 36,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.634736Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.152166Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1251,7 +1251,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.638823Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.169557Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1263,16 +1263,16 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.6392234Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6392234Z",
-                "started_after_logout_reply_ms": 8,
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.1694858Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1700003Z",
+                "started_after_logout_reply_ms": 54,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.639134Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.169814Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1280,7 +1280,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.639918Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.18657Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1292,24 +1292,24 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:31.640224Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:31.6471108Z",
-                "started_after_logout_reply_ms": 9,
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.1867479Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.1958324Z",
+                "started_after_logout_reply_ms": 71,
                 "decision": {
                   "outcome": "denied",
                   "reason": "provider_inactive",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.640129Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.186833Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:31.647266Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.196079Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
@@ -1327,16 +1327,16 @@
             "control": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:32.1327872Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:32.1333205Z",
-                "started_after_logout_reply_ms": 502,
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.6226829Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.6232276Z",
+                "started_after_logout_reply_ms": 507,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.132827Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.623065Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1345,7 +1345,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.134962Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.65625Z",
                   "counter": 4,
                   "effect_probe_ids": [
                     0,
@@ -1358,16 +1358,16 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:32.1348686Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:32.1353899Z",
-                "started_after_logout_reply_ms": 504,
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.6566079Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.6566079Z",
+                "started_after_logout_reply_ms": 541,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_local_session_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.135183Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.656516Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1376,7 +1376,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.135911Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.708915Z",
                   "counter": 4,
                   "effect_probe_ids": [
                     0,
@@ -1389,17 +1389,17 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "966fa48a128ee5ed001bbdf6",
-                "started_at_utc": "2026-12-05T20:34:32.1361354Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:32.1421355Z",
-                "started_after_logout_reply_ms": 505,
+                "access_fingerprint_sha256_prefix": "939e3eadcf2ee26f32e5970f",
+                "started_at_utc": "2026-12-05T20:45:56.7091197Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.7143639Z",
+                "started_after_logout_reply_ms": 593,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "provider_active",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.136162Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.70916Z",
                   "counter": 2,
                   "effect_probe_ids": [
                     0,
@@ -1407,7 +1407,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.142698Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.75364Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1421,16 +1421,16 @@
             "target": [
               {
                 "method": "offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:32.125238Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:32.125238Z",
-                "started_after_logout_reply_ms": 494,
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.6085687Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.6085687Z",
+                "started_after_logout_reply_ms": 493,
                 "decision": {
                   "outcome": "allowed",
                   "reason": "signature_and_claims_valid"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.125298Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.608782Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1439,7 +1439,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.126021Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.616267Z",
                   "counter": 4,
                   "effect_probe_ids": [
                     0,
@@ -1452,16 +1452,16 @@
               },
               {
                 "method": "session_offline",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:32.1259684Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:32.1264815Z",
-                "started_after_logout_reply_ms": 495,
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.6164372Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.6164372Z",
+                "started_after_logout_reply_ms": 501,
                 "decision": {
                   "outcome": "denied",
                   "reason": "local_session_invalidated"
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.126258Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.616508Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1470,7 +1470,7 @@
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.126539Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.616783Z",
                   "counter": 3,
                   "effect_probe_ids": [
                     0,
@@ -1482,24 +1482,24 @@
               },
               {
                 "method": "introspection",
-                "access_fingerprint_sha256_prefix": "d80126526a21cf3225d9fc43",
-                "started_at_utc": "2026-12-05T20:34:32.1265204Z",
-                "decision_recorded_at_utc": "2026-12-05T20:34:32.1320335Z",
-                "started_after_logout_reply_ms": 495,
+                "access_fingerprint_sha256_prefix": "0b614915ff61a1f098d1b955",
+                "started_at_utc": "2026-12-05T20:45:56.6169584Z",
+                "decision_recorded_at_utc": "2026-12-05T20:45:56.6226829Z",
+                "started_after_logout_reply_ms": 501,
                 "decision": {
                   "outcome": "denied",
                   "reason": "provider_inactive",
                   "http_status": 200
                 },
                 "observer_before": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.126747Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.616995Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0
                   ]
                 },
                 "observer_after": {
-                  "database_observed_at_utc": "2026-12-05T20:34:32.132495Z",
+                  "database_observed_at_utc": "2026-12-05T20:45:56.622825Z",
                   "counter": 1,
                   "effect_probe_ids": [
                     0

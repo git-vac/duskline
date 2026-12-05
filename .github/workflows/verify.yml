@@ -98,8 +98,8 @@ jobs:
                 .introspection.effect_probe_ids == $evidence[0].final_observer.introspection.effect_probe_ids'
           done
           jq -s -e 'map(.realm) | unique | length == 2' results/{oidc-first,oidc-second}/comparison.json
-          docker compose run --rm --use-aliases oidc experiment --scenario backchannel --out /results/backchannel-first
-          docker compose run --rm --use-aliases oidc experiment --scenario backchannel --out /results/backchannel-second
+          docker compose run --rm --name duskline-rp-first -e DUSKLINE_BACKCHANNEL_HOST=duskline-rp-first oidc experiment --scenario backchannel --out /results/backchannel-first
+          docker compose run --rm --name duskline-rp-second -e DUSKLINE_BACKCHANNEL_HOST=duskline-rp-second oidc experiment --scenario backchannel --out /results/backchannel-second
           for report in results/{backchannel-first,backchannel-second}/comparison.json; do
             jq -e '
               .scenario == "keycloak_backchannel_logout" and [.cases[].variant] == ["immediate", "delayed"] and

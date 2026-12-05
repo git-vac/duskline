@@ -142,7 +142,7 @@ func run(ctx context.Context, args []string) error {
 		if scenario == "oidc" || scenario == "backchannel" {
 			e := oidclab.Experiment{Writer: pool, Reader: reader, Config: oidclab.Config{
 				URL: os.Getenv("DUSKLINE_KEYCLOAK_URL"), AdminUsername: os.Getenv("DUSKLINE_KEYCLOAK_ADMIN_USERNAME"),
-				AdminPassword: os.Getenv("DUSKLINE_KEYCLOAK_ADMIN_PASSWORD"),
+				AdminPassword: os.Getenv("DUSKLINE_KEYCLOAK_ADMIN_PASSWORD"), CallbackHost: os.Getenv("DUSKLINE_BACKCHANNEL_HOST"),
 			}}
 			if scenario == "backchannel" {
 				report := e.Backchannel(ctx)

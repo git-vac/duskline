@@ -6,6 +6,7 @@ import (
 	"mime"
 	"net"
 	"net/http"
+	"regexp"
 	"sync"
 	"time"
 
@@ -171,7 +172,7 @@ func (r *relyingParty) accept(raw string, now time.Time) (receiptResult, error) 
 func (r *relyingParty) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	received := time.Now()
 	w.Header().Set("Cache-Control", "no-store")
-	if req.URL.Path != callbackPath || req.Method != http.MethodPost {
+	if req.Method != http.MethodPost {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
@@ -209,20 +210,35 @@ func (r *relyingParty) counts() (int, int, string) {
 	return r.attempts, r.rejected, r.rejectReason
 }
 
-func listenForLogout(rp *relyingParty, compose bool) (*http.Server, string, error) {
+type logoutListener struct {
+	server *http.Server
+	mux    *http.ServeMux
+	origin string
+	ready  time.Time
+}
+
+var callbackHostName = regexp.MustCompile(`^duskline-rp-[a-z0-9][a-z0-9-]{0,39}$`)
+
+func listenForLogout(compose bool, callbackHost string) (logoutListener, error) {
 	bind := "127.0.0.1:0"
 	if compose {
+		if !callbackHostName.MatchString(callbackHost) {
+			return logoutListener{}, errors.New("set a unique duskline-rp-* callback container name on the Compose network")
+		}
 		bind = "0.0.0.0:8081"
 	}
 	listener, err := net.Listen("tcp", bind)
 	if err != nil {
-		return nil, "", errors.New("could not bind local relying-party callback listener")
+		return logoutListener{}, errors.New("could not bind local relying-party callback listener")
 	}
 	address := listener.Addr().String()
 	if compose {
-		address = "oidc:8081"
+		address = callbackHost + ":8081"
 	}
-	server := &http.Server{Handler: rp, ReadHeaderTimeout: time.Second, ReadTimeout: 2 * time.Second, WriteTimeout: 3 * time.Second}
+	mux := http.NewServeMux()
+	server := &http.Server{Handler: mux, ReadHeaderTimeout: time.Second, ReadTimeout: 2 * time.Second, WriteTimeout: 3 * time.Second}
+	// Each logout uses a separate connection to the short-lived listener.
+	server.SetKeepAlivesEnabled(false)
 	go func() { _ = server.Serve(listener) }()
-	return server, "http://" + address + callbackPath, nil
+	return logoutListener{server: server, mux: mux, origin: "http://" + address, ready: time.Now().UTC()}, nil
 }

@@ -27,6 +27,7 @@ const (
 
 type Config struct {
 	URL, AdminUsername, AdminPassword string
+	CallbackHost                      string
 }
 
 type clientCredentials struct{ id, secret string }
