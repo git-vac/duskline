@@ -68,3 +68,36 @@ jobs:
       - name: Remove the disposable database
         if: always()
         run: docker compose down --volumes
+
+  keycloak-logout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run and inspect two local Keycloak realms
+        run: |
+          export DUSKLINE_KEYCLOAK_ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$DUSKLINE_KEYCLOAK_ADMIN_PASSWORD"
+          docker compose --profile oidc up -d db keycloak
+          docker compose build oidc
+          docker compose run --rm oidc experiment --scenario oidc --out /results/oidc-first
+          docker compose run --rm oidc experiment --scenario oidc --out /results/oidc-second
+          for report in results/{oidc-first,oidc-second}/comparison.json; do
+            jq -e '
+              .status == "complete" and .scenario == "keycloak_logout" and .provider == "Keycloak 26.8.2" and
+              .realm_cleanup == "deleted" and .admin_logout.http_status == 204 and
+              .session_before.original_session_visible and .refresh_before.outcome == "issued" and
+              (.before_logout.probes | all(.decision.outcome == "allowed" and .observed_effect)) and
+              (.after_logout | length == 4) and
+              ([.after_logout[].probes[]] | all(.decision.outcome != "unavailable" and .observed_effect != null)) and
+              ([.before_logout.probes[], .after_logout[].probes[]] | map(.access_fingerprint_sha256_prefix) | unique | length == 1)' "$report"
+            run=$(jq -r '.run_id' "$report")
+            docker compose run --rm oidc inspect --run "$run" |
+              jq -e --slurpfile evidence "$report" '
+                .offline.effect_probe_ids == $evidence[0].final_observer.offline.effect_probe_ids and
+                .introspection.effect_probe_ids == $evidence[0].final_observer.introspection.effect_probe_ids'
+          done
+          jq -s -e 'map(.realm) | unique | length == 2' results/{oidc-first,oidc-second}/comparison.json
+      - name: Remove the disposable Keycloak and PostgreSQL services
+        if: always()
+        run: docker compose --profile oidc down --volumes

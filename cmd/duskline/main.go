@@ -9,9 +9,11 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/git-vac/duskline/internal/lab"
+	"github.com/git-vac/duskline/internal/oidclab"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/stdout/stdouttrace"
@@ -21,7 +23,7 @@ import (
 const usage = `Usage: duskline <command> [options]
 
   init                           Initialize the database schema
-  experiment [--scenario revocation|expiry|cache] [--out DIR]
+  experiment [--scenario revocation|expiry|cache|oidc] [--out DIR]
                                  Run a comparison and export reports (default: revocation)
   inspect --run ID               Read an independent snapshot and judgment
   setup --mode enqueue|execution Prepare a manual fixture
@@ -54,7 +56,7 @@ func run(ctx context.Context, args []string) error {
 	case "init":
 	case "experiment":
 		flags.StringVar(&output, "out", "results", "directory for comparison.md and comparison.json")
-		flags.StringVar(&scenario, "scenario", "revocation", "revocation, expiry, or cache")
+		flags.StringVar(&scenario, "scenario", "revocation", "revocation, expiry, cache, or oidc")
 	case "setup":
 		flags.StringVar(&mode, "mode", "", "enqueue or execution")
 	case "inspect", "worker", "revoke", "submit":
@@ -91,8 +93,8 @@ func run(ctx context.Context, args []string) error {
 	if command == "setup" && mode != string(lab.Enqueue) && mode != string(lab.Execution) {
 		return errors.New("--mode must be enqueue or execution")
 	}
-	if command == "experiment" && scenario != "revocation" && scenario != "expiry" && scenario != "cache" {
-		return errors.New("--scenario must be revocation, expiry, or cache")
+	if command == "experiment" && scenario != "revocation" && scenario != "expiry" && scenario != "cache" && scenario != "oidc" {
+		return errors.New("--scenario must be revocation, expiry, cache, or oidc")
 	}
 	if os.Getenv("DUSKLINE_TRACE") == "1" {
 		exporter, err := stdouttrace.New(stdouttrace.WithWriter(os.Stderr))
@@ -111,7 +113,11 @@ func run(ctx context.Context, args []string) error {
 	if url == "" {
 		return errors.New("DUSKLINE_DATABASE_URL is required")
 	}
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+	timeout := 30 * time.Second
+	if scenario == "oidc" {
+		timeout = 2 * time.Minute
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	pool, err := pgxpool.New(ctx, url)
 	if err != nil {
@@ -130,6 +136,20 @@ func run(ctx context.Context, args []string) error {
 			return errors.New("invalid observer database configuration")
 		}
 		defer reader.Close()
+		if scenario == "oidc" {
+			e := oidclab.Experiment{Writer: pool, Reader: reader, Config: oidclab.Config{
+				URL: os.Getenv("DUSKLINE_KEYCLOAK_URL"), AdminUsername: os.Getenv("DUSKLINE_KEYCLOAK_ADMIN_USERNAME"),
+				AdminPassword: os.Getenv("DUSKLINE_KEYCLOAK_ADMIN_PASSWORD"),
+			}}
+			report := e.Run(ctx)
+			if err := writeComparison(output, report.Markdown(), report); err != nil {
+				return err
+			}
+			if report.Status != "complete" || report.Cleanup != "deleted" {
+				return errors.New("local Keycloak experiment has incomplete evidence or realm cleanup; see the exported comparison")
+			}
+			return nil
+		}
 		experiment := lab.Experiment{Service: service, Worker: worker, Observer: lab.Observer{DB: reader}}
 		if scenario == "cache" {
 			return compareCache(ctx, experiment, output)
@@ -148,6 +168,10 @@ func run(ctx context.Context, args []string) error {
 		state, err := worker.Process(ctx, runID, job, nil)
 		return printJSON(state, err)
 	case "inspect":
+		if strings.HasPrefix(runID, oidclab.RunPrefix) {
+			state, err := oidclab.Inspect(ctx, pool, runID)
+			return printJSON(state, err)
+		}
 		snapshot, err := observer.Read(ctx, runID)
 		if err != nil {
 			return err
