@@ -21,7 +21,7 @@ import (
 const usage = `Usage: duskline <command> [options]
 
   init                           Initialize the database schema
-  experiment [--scenario revocation|expiry] [--out DIR]
+  experiment [--scenario revocation|expiry|cache] [--out DIR]
                                  Run a comparison and export reports (default: revocation)
   inspect --run ID               Read an independent snapshot and judgment
   setup --mode enqueue|execution Prepare a manual fixture
@@ -54,7 +54,7 @@ func run(ctx context.Context, args []string) error {
 	case "init":
 	case "experiment":
 		flags.StringVar(&output, "out", "results", "directory for comparison.md and comparison.json")
-		flags.StringVar(&scenario, "scenario", "revocation", "revocation or expiry")
+		flags.StringVar(&scenario, "scenario", "revocation", "revocation, expiry, or cache")
 	case "setup":
 		flags.StringVar(&mode, "mode", "", "enqueue or execution")
 	case "inspect", "worker", "revoke", "submit":
@@ -91,8 +91,8 @@ func run(ctx context.Context, args []string) error {
 	if command == "setup" && mode != string(lab.Enqueue) && mode != string(lab.Execution) {
 		return errors.New("--mode must be enqueue or execution")
 	}
-	if command == "experiment" && scenario != "revocation" && scenario != "expiry" {
-		return errors.New("--scenario must be revocation or expiry")
+	if command == "experiment" && scenario != "revocation" && scenario != "expiry" && scenario != "cache" {
+		return errors.New("--scenario must be revocation, expiry, or cache")
 	}
 	if os.Getenv("DUSKLINE_TRACE") == "1" {
 		exporter, err := stdouttrace.New(stdouttrace.WithWriter(os.Stderr))
@@ -131,6 +131,9 @@ func run(ctx context.Context, args []string) error {
 		}
 		defer reader.Close()
 		experiment := lab.Experiment{Service: service, Worker: worker, Observer: lab.Observer{DB: reader}}
+		if scenario == "cache" {
+			return compareCache(ctx, experiment, output)
+		}
 		return compare(ctx, experiment, output, scenario)
 	case "setup":
 		id, _, err := service.Setup(ctx, lab.Mode(mode))
@@ -148,6 +151,9 @@ func run(ctx context.Context, args []string) error {
 		snapshot, err := observer.Read(ctx, runID)
 		if err != nil {
 			return err
+		}
+		if snapshot.Cache != nil {
+			return printJSON(lab.EvaluateCache(snapshot), nil)
 		}
 		return printJSON(lab.Evaluate(snapshot), nil)
 	}
@@ -181,7 +187,37 @@ func compare(ctx context.Context, experiment lab.Experiment, output, scenario st
 	if scenario == "expiry" {
 		comparison = lab.NewExpiryComparison(results...)
 	}
-	markdown := comparison.Markdown()
+	if err := writeComparison(output, comparison.Markdown(), comparison); err != nil {
+		return err
+	}
+	for _, result := range results {
+		if result.Contract != "matched" {
+			return fmt.Errorf("%s contract %s; see the exported comparison", result.Mode, result.Contract)
+		}
+	}
+	return nil
+}
+
+func compareCache(ctx context.Context, experiment lab.Experiment, output string) error {
+	var results []lab.CacheResult
+	for _, variant := range []lab.CacheVariant{lab.Uncached, lab.Cached, lab.GrantCeiling} {
+		runCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
+		results = append(results, experiment.RunCache(runCtx, variant))
+		cancel()
+	}
+	comparison := lab.NewCacheComparison(results...)
+	if err := writeComparison(output, comparison.Markdown(), comparison); err != nil {
+		return err
+	}
+	for _, result := range results {
+		if result.Contract != "matched" {
+			return fmt.Errorf("%s contract %s; see the exported comparison", result.Variant, result.Contract)
+		}
+	}
+	return nil
+}
+
+func writeComparison(output, markdown string, comparison any) error {
 	fmt.Print(markdown)
 	structured, err := json.MarshalIndent(comparison, "", "  ")
 	if err != nil {
@@ -195,11 +231,6 @@ func compare(ctx context.Context, experiment lab.Experiment, output, scenario st
 	}
 	if err := os.WriteFile(filepath.Join(output, "comparison.md"), []byte(markdown), 0o644); err != nil {
 		return err
-	}
-	for _, result := range results {
-		if result.Contract != "matched" {
-			return fmt.Errorf("%s contract %s; see the exported comparison", result.Mode, result.Contract)
-		}
 	}
 	return nil
 }

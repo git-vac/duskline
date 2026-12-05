@@ -24,9 +24,10 @@ A successful ordinary job establishes the target counter at `1`. A confirmed del
 
 These guarantees apply to this PostgreSQL model. The same transaction protects the grant and the synthetic counter. A remote side effect would require its own ordering and idempotency design. The revocation comparison uses PostgreSQL time for expiry checks and keeps the deadline beyond the controlled sequence. The opt-in expiry comparison supplies deterministic authorization time to those same checks and measures a transaction that passes its check before expiry and commits afterward. [Scheduled expiry evidence](scheduled-expiry.md)
 
+The [cached authorization experiment](cached-authorization.md) adds an opt-in execution worker with a fixed lifetime for positive cached decisions. A cache miss takes the same grant lock as uncached execution. A hit uses an unexpired prior decision while the job transaction still protects the effect and ledger. This changes the revocation guarantee for that worker and leaves the existing execution path in place for the default experiment.
+
 ## Follow-up experiments
 
 | Experiment | Factor to vary | Hypothesis |
 | --- | --- | --- |
-| Cached grant | Add a worker-side cache with a 10-second TTL measured from the initial read, with no invalidation | A warm worker can reuse a grant after explicit revocation until the cached entry expires. Repeated probes at a declared interval bracket the observed transition. |
 | Opt-in cloud identity | Substitute one provider identity adapter provisioned with OpenTofu while holding the job schedule constant | The provider’s own revocation confirmation and the decline in externally observed successes may occur at different times. Record both clocks and publish the provider observations separately. |

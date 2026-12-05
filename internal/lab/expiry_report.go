@@ -33,7 +33,7 @@ func (r Result) label() string {
 	}
 }
 
-func simulatedTime(at *time.Time) string {
+func formatUTC(at *time.Time) string {
 	if at == nil {
 		return "—"
 	}

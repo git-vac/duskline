@@ -62,6 +62,17 @@ The policy under review is that pending work may take effect only before schedul
 
 Use the same `inspect --run RUN_ID` command for an expiry run. If you have an existing v0.1.0 database, rerun `docker compose run --rm duskline init` to add expiry data support and retain earlier runs.
 
+## Cached authorization
+
+Run the opt-in comparison against the same initialized Compose database. On an existing database, `init` adds the cache experiment’s clock and evidence fields while retaining previous runs.
+
+```sh
+docker compose run --rm duskline experiment --scenario cache --out /results/cache-first
+docker compose run --rm duskline experiment --scenario cache --out /results/cache-second
+```
+
+The paired runs use identical pre-admitted jobs. Uncached execution revalidation denied the first probe after confirmed revocation. A warm worker with a fixed **8-second** cache still committed a job at **+4 seconds** and first denied one at **+6 seconds** after revocation, on the exact TTL boundary. The observed transition lies in **(4 s, 6 s]** in simulated time. Fresh access, a cold worker, and the unrelated tenant’s scope remained denied. A separate control showed that an earlier grant expiry caps the cache lifetime. [Measured cache comparison](docs/cache-example/comparison.md) · [JSON evidence](docs/cache-example/comparison.json) · [Method and verification](docs/cached-authorization.md)
+
 ## Architecture
 
 ```mermaid
@@ -75,7 +86,7 @@ flowchart LR
     Observer --> Report[Markdown and JSON]
 ```
 
-The CLI runs the components in one process. Its `submit`, `revoke`, and `worker` commands call the same service and worker code used in the comparison. PostgreSQL holds grants, queued jobs, resource counters, and evidence. The execution-mode worker locks the grant row from the authorization check through commit. The revoker updates the same row. [Transaction ordering and follow-up experiments](docs/transaction-ordering.md)
+The CLI runs the components in one process. Its `submit`, `revoke`, and `worker` commands call the same service and worker code used in the comparison. PostgreSQL holds grants, queued jobs, resource counters, and evidence. An uncached execution-mode worker holds the grant lock from the authorization check through commit. The revoker updates the same row. The opt-in cache variant can carry a prior decision on a cache hit. [Transaction ordering and follow-up experiments](docs/transaction-ordering.md)
 
 ## Native verification
 

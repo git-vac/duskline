@@ -76,17 +76,18 @@ func transact(ctx context.Context, db DB, opts pgx.TxOptions, work func(pgx.Tx) 
 }
 
 type Event struct {
-	Seq         int64      `json:"seq"`
-	RunID       string     `json:"run_id"`
-	JobID       string     `json:"job_id"`
-	Principal   string     `json:"principal"`
-	Component   string     `json:"component"`
-	Name        string     `json:"event"`
-	Outcome     string     `json:"outcome"`
-	RecordedAt  time.Time  `json:"recorded_at"`
-	SimulatedAt *time.Time `json:"simulated_at,omitempty"`
-	Cause       *int64     `json:"caused_by,omitempty"`
-	TraceID     string     `json:"trace_id,omitempty"`
+	Seq         int64          `json:"seq"`
+	RunID       string         `json:"run_id"`
+	JobID       string         `json:"job_id"`
+	Principal   string         `json:"principal"`
+	Component   string         `json:"component"`
+	Name        string         `json:"event"`
+	Outcome     string         `json:"outcome"`
+	RecordedAt  time.Time      `json:"recorded_at"`
+	SimulatedAt *time.Time     `json:"simulated_at,omitempty"`
+	Cache       *CacheEvidence `json:"cache_evidence,omitempty"`
+	Cause       *int64         `json:"caused_by,omitempty"`
+	TraceID     string         `json:"trace_id,omitempty"`
 }
 
 func record(ctx context.Context, tx pgx.Tx, event Event) (int64, error) {
@@ -95,9 +96,9 @@ func record(ctx context.Context, tx pgx.Tx, event Event) (int64, error) {
 	}
 	var seq int64
 	err := tx.QueryRow(ctx, `
-		INSERT INTO duskline.events (run_id, job_id, principal, component, event, outcome, caused_by, trace_id, simulated_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING seq`,
-		event.RunID, event.JobID, event.Principal, event.Component, event.Name, event.Outcome, event.Cause, event.TraceID, event.SimulatedAt,
+		INSERT INTO duskline.events (run_id, job_id, principal, component, event, outcome, caused_by, trace_id, simulated_at, cache_evidence)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING seq`,
+		event.RunID, event.JobID, event.Principal, event.Component, event.Name, event.Outcome, event.Cause, event.TraceID, event.SimulatedAt, event.Cache,
 	).Scan(&seq)
 	if err != nil {
 		return 0, fmt.Errorf("record %s: %w", event.Name, err)

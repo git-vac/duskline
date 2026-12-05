@@ -75,3 +75,16 @@ CREATE TABLE IF NOT EXISTS duskline.expiry_clocks (
     schedule text NOT NULL CHECK (schedule IN ('check_after_deadline', 'check_before_deadline')),
     now_at timestamptz NOT NULL
 );
+
+ALTER TABLE duskline.events ADD COLUMN IF NOT EXISTS cache_evidence jsonb;
+
+CREATE TABLE IF NOT EXISTS duskline.cache_clocks (
+    run_id text PRIMARY KEY REFERENCES duskline.runs(id),
+    variant text NOT NULL CHECK (variant IN ('uncached', 'cached', 'grant_ceiling')),
+    now_at timestamptz NOT NULL
+);
+
+CREATE OR REPLACE VIEW duskline.authorization_clocks AS
+SELECT run_id, now_at FROM duskline.expiry_clocks
+UNION ALL
+SELECT run_id, now_at FROM duskline.cache_clocks;

@@ -30,7 +30,7 @@ func (e Experiment) RunExpiry(ctx context.Context, mode Mode, schedule ExpirySch
 	if schedule != CheckAfterDeadline && (schedule != CheckBeforeDeadline || mode != Execution) {
 		return result.fail("select expiry fixture", fmt.Errorf("unsupported schedule %q for mode %q", schedule, mode))
 	}
-	run, created, err := e.Service.setup(ctx, mode, schedule)
+	run, created, err := e.Service.setup(ctx, mode, modelFixture{expiry: schedule})
 	result.RunID = run
 	if err != nil {
 		return result.fail("create expiry fixture", err)
