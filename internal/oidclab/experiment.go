@@ -233,6 +233,23 @@ func (e Experiment) round(ctx context.Context, run string, id int, token string,
 
 func (e Experiment) probe(ctx context.Context, run string, id int, token, method string, since time.Time,
 	validate func(context.Context, time.Time) (Decision, func())) Probe {
+	return e.observeProbe(ctx, run, id, token, method, since, func(now time.Time) (Decision, time.Time, string) {
+		decision, release := validate(ctx, now)
+		decided, problem := time.Now().UTC(), ""
+		if decision.Outcome == allowed {
+			if err := apply(ctx, e.Writer, run, method, id); err != nil {
+				problem = "resource write did not acknowledge a new effect"
+			}
+		}
+		if release != nil {
+			release()
+		}
+		return decision, decided, problem
+	})
+}
+
+func (e Experiment) observeProbe(ctx context.Context, run string, id int, token, method string, since time.Time,
+	request func(time.Time) (Decision, time.Time, string)) Probe {
 	probe := Probe{Method: method, Fingerprint: tokenFingerprint(token), Decision: Decision{Outcome: unavailable, Reason: "observer_before_missing"}}
 	start, err := Inspect(ctx, e.Reader, run)
 	before, exists := start[method]
@@ -247,16 +264,7 @@ func (e Experiment) probe(ctx context.Context, run string, id int, token, method
 		offset := now.Sub(since).Milliseconds()
 		probe.AfterReplyMS = &offset
 	}
-	decision, release := validate(ctx, now)
-	probe.Decision, probe.DecisionAt = decision, time.Now().UTC()
-	if decision.Outcome == allowed {
-		if err := apply(ctx, e.Writer, run, method, id); err != nil {
-			probe.Problem = "resource write did not acknowledge a new effect"
-		}
-	}
-	if release != nil {
-		release()
-	}
+	probe.Decision, probe.DecisionAt, probe.Problem = request(now)
 	states, err := Inspect(ctx, e.Reader, run)
 	after, exists := states[method]
 	if err != nil || !exists {

@@ -85,6 +85,10 @@ With a genuine Keycloak logout notification, an offline resource can deny the lo
 
 [Architecture decision and quickstart](docs/backchannel-logout.md) · [Measured timeline](docs/backchannel-example/comparison.md) · [JSON evidence](docs/backchannel-example/comparison.json)
 
+## Session recovery after resource restart
+
+After a genuine Keycloak logout, the relying party commits the target’s invalidation to PostgreSQL before acknowledging the callback. A newly launched resource process withholds effects while recovery is unavailable. Once it loads both stored sessions, it denies the target and allows the unrelated control to commit. [Reproduce the restart](docs/restart-recovery.md) · [Measured timeline](docs/restart-example/comparison.md) · [JSON evidence](docs/restart-example/comparison.json)
+
 ## Architecture
 
 ```mermaid

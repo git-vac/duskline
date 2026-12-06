@@ -74,7 +74,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Run and inspect local Keycloak logout comparisons
+      - name: Run and inspect local Keycloak logout experiments
         run: |
           export DUSKLINE_KEYCLOAK_ADMIN_PASSWORD="$(openssl rand -hex 24)"
           echo "::add-mask::$DUSKLINE_KEYCLOAK_ADMIN_PASSWORD"
@@ -120,6 +120,32 @@ jobs:
             done
           done
           jq -s -e '[.[].cases[].realm] | unique | length == 4' results/{backchannel-first,backchannel-second}/comparison.json
+          docker compose run --rm --name duskline-rp-restart-first -e DUSKLINE_BACKCHANNEL_HOST=duskline-rp-restart-first oidc experiment --scenario restart --out /results/restart-first
+          docker compose run --rm --name duskline-rp-restart-second -e DUSKLINE_BACKCHANNEL_HOST=duskline-rp-restart-second oidc experiment --scenario restart --out /results/restart-second
+          for report in results/{restart-first,restart-second}/comparison.json; do
+            jq -e '
+              .scenario == "keycloak_restart_recovery" and .status == "complete" and .realm_cleanup == "deleted" and
+              .callback_state == "verified" and .admin_logout.http_status == 204 and .callback.callback_http_status == 200 and
+              .callback.subject_role == "target" and .subjects.target.session_after.original_session_visible == false and
+              .subjects.control.session_after.original_session_visible == true and
+              .original_process.instance_id != .replacement_process.instance_id and .original_process.pid > 0 and .replacement_process.pid > 0 and
+              (.durable_invalidation | .callback_verified_at_utc != null and .commit_acknowledged_at_utc != null) and
+              .original_exit_observed_utc != null and .replacement_recovery_ready_utc != null and
+              [.checkpoints[].name] == ["before_logout", "after_commit_before_exit", "after_boot_before_recovery", "after_recovery"] and
+              [.checkpoints[].probes_by_subject.target[] | [.decision.outcome, .observed_effect]] ==
+                [["allowed", true], ["denied", false], ["unavailable", false], ["denied", false]] and
+              [.checkpoints[].probes_by_subject.control[] | [.decision.outcome, .observed_effect]] ==
+                [["allowed", true], ["allowed", true], ["unavailable", false], ["allowed", true]] and
+              .subjects.target.final_observer.session_offline.effect_probe_ids == [0] and
+              .subjects.control.final_observer.session_offline.effect_probe_ids == [0, 1, 3]' "$report"
+            for run in $(jq -r '.subjects[].run_id' "$report"); do
+              docker compose run --rm oidc inspect --run "$run" |
+                jq -e --arg run "$run" --slurpfile evidence "$report" '
+                  ([ $evidence[0].subjects[] | select(.run_id == $run) ][0].final_observer.session_offline) as $wanted |
+                  .session_offline.effect_probe_ids == $wanted.effect_probe_ids and .session_offline.counter == $wanted.counter'
+            done
+          done
+          jq -s -e '[.[].realm] | unique | length == 2' results/{restart-first,restart-second}/comparison.json
       - name: Remove the disposable Keycloak and PostgreSQL services
         if: always()
         run: docker compose --profile oidc down --volumes
