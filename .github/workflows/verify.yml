@@ -146,6 +146,32 @@ jobs:
             done
           done
           jq -s -e '[.[].realm] | unique | length == 2' results/{restart-first,restart-second}/comparison.json
+          docker compose run --rm --name duskline-rp-replicas -e DUSKLINE_BACKCHANNEL_HOST=duskline-rp-replicas oidc experiment --scenario replicas --out /results/replicas
+          report=results/replicas/comparison.json
+          jq -e '
+            .scenario == "keycloak_replica_logout" and [.cases[].held_replica] == ["replica-b", "replica-a"] and
+            ([.cases[].realm] | unique | length == 2) and
+            (.cases | all(. as $case | .replicas[.first_replica] as $first | .replicas[.held_replica] as $held |
+              .status == "complete" and .realm_cleanup == "deleted" and .callback_state == "verified" and
+              .callback.subject_role == "target" and .callback.callback_http_status == 200 and .admin_logout.http_status == 204 and
+              .durable_invalidation.commit_acknowledged_at_utc != null and .both_visibility_acknowledged_at_utc != null and
+              .subjects.target.provider_session_after.original_session_visible == false and .subjects.control.provider_session_after.original_session_visible == true and
+              $first.process.pid != $held.process.pid and $first.process.instance_id != $held.process.instance_id and
+              ($first.target_observed_window | [.last_observed_success.probe_id, .first_confirmed_denial.probe_id]) == [0, 1] and
+              ($held.target_observed_window | [.last_observed_success.probe_id, .first_confirmed_denial.probe_id]) == [1, 2] and
+              [$first.checkpoints[].probes_by_subject.target[] | [.decision.outcome, .observed_effect]] ==
+                [["allowed", true], ["denied", false], ["denied", false]] and
+              [$held.checkpoints[].probes_by_subject.target[] | [.decision.outcome, .observed_effect]] ==
+                [["allowed", true], ["allowed", true], ["denied", false]] and
+              ([$case.replicas[].checkpoints[].probes_by_subject.control[]] | length == 6 and all(.decision.outcome == "allowed" and .observed_effect)) and
+              $first.ledgers.target.final_observer.effect_probe_ids == [0] and $held.ledgers.target.final_observer.effect_probe_ids == [0, 1] and
+              $first.ledgers.control.final_observer.effect_probe_ids == [0, 1, 2] and $held.ledgers.control.final_observer.effect_probe_ids == [0, 1, 2]))' "$report"
+          for run in $(jq -r '.cases[].replicas[].ledgers[].run_id' "$report"); do
+            docker compose run --rm oidc inspect --run "$run" |
+              jq -e --arg run "$run" --slurpfile evidence "$report" '
+                ([ $evidence[0].cases[].replicas[].ledgers[] | select(.run_id == $run) ][0].final_observer) as $wanted |
+                .session_offline.effect_probe_ids == $wanted.effect_probe_ids and .session_offline.counter == $wanted.counter'
+          done
       - name: Remove the disposable Keycloak and PostgreSQL services
         if: always()
         run: docker compose --profile oidc down --volumes

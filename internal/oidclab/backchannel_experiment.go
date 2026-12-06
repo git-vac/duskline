@@ -139,6 +139,9 @@ func (e Experiment) backchannelCase(ctx context.Context, p provider, listener lo
 	if err != nil {
 		return result.fail("enroll fixture sessions", err)
 	}
+	if err := e.setupSessionLedgers(ctx, subjects); err != nil {
+		return result.fail("prepare independent resource counters", err)
+	}
 	result.RealmReady = utcNow()
 	result.Subjects = metadata
 	rp.enroll(subjects[0].verifier, subjects[0].key, subjects[1].key)
@@ -207,11 +210,17 @@ func (e Experiment) enrollSubject(ctx context.Context, p provider, admin string,
 		return enrolledSubject{}, SubjectResult{}, fmt.Errorf("administrator could not find the original online session")
 	}
 	run += "-" + role
-	if err := setupResource(ctx, e.Writer, run, []string{offline, introspection, sessionOffline}); err != nil {
-		return enrolledSubject{}, SubjectResult{}, fmt.Errorf("could not prepare independent resource counters")
-	}
 	return enrolledSubject{role: role, run: run, access: tokens.Access, fixture: f, verifier: v, key: keyForAccess(claims)},
 		SubjectResult{RunID: run, Fingerprint: tokenFingerprint(tokens.Access), ExpiresAt: claims.ExpiresAt.UTC(), SessionBefore: observed}, nil
+}
+
+func (e Experiment) setupSessionLedgers(ctx context.Context, subjects []enrolledSubject) error {
+	for _, subject := range subjects {
+		if err := setupResource(ctx, e.Writer, subject.run, []string{offline, introspection, sessionOffline}); err != nil {
+			return fmt.Errorf("could not prepare independent resource counters")
+		}
+	}
+	return nil
 }
 
 type adminReply struct {

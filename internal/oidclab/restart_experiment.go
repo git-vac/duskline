@@ -11,33 +11,37 @@ import (
 )
 
 type RestartReport struct {
-	SchemaVersion  int                      `json:"schema_version"`
-	Scenario       string                   `json:"scenario"`
-	Provider       string                   `json:"provider"`
-	Realm          string                   `json:"realm"`
-	Status         string                   `json:"status"`
-	Problem        string                   `json:"problem,omitempty"`
-	Subjects       map[string]SubjectResult `json:"subjects,omitempty"`
-	First          *ResourceBoot            `json:"original_process,omitempty"`
-	FirstReady     *time.Time               `json:"original_recovery_ready_utc,omitempty"`
-	Logout         *Action                  `json:"admin_logout,omitempty"`
-	Callback       *LogoutReceipt           `json:"callback,omitempty"`
-	CallbackState  string                   `json:"callback_state"`
-	Durable        *durableLogout           `json:"durable_invalidation,omitempty"`
-	Observed       *time.Time               `json:"independent_durable_read_utc,omitempty"`
-	BeforeExitRead *time.Time               `json:"original_reload_ready_utc,omitempty"`
-	Exited         *time.Time               `json:"original_exit_observed_utc,omitempty"`
-	Second         *ResourceBoot            `json:"replacement_process,omitempty"`
-	SecondReady    *time.Time               `json:"replacement_recovery_ready_utc,omitempty"`
-	Checkpoints    []Checkpoint             `json:"checkpoints,omitempty"`
-	Cleanup        string                   `json:"realm_cleanup,omitempty"`
+	SchemaVersion int                      `json:"schema_version"`
+	Scenario      string                   `json:"scenario"`
+	Provider      string                   `json:"provider"`
+	Realm         string                   `json:"realm"`
+	Status        string                   `json:"status"`
+	Problem       string                   `json:"problem,omitempty"`
+	Subjects      map[string]SubjectResult `json:"subjects,omitempty"`
+	First         *ResourceBoot            `json:"original_process,omitempty"`
+	FirstReady    *time.Time               `json:"original_recovery_ready_utc,omitempty"`
+	durableLogoutEvidence
+	BeforeExitRead *time.Time    `json:"original_reload_ready_utc,omitempty"`
+	Exited         *time.Time    `json:"original_exit_observed_utc,omitempty"`
+	Second         *ResourceBoot `json:"replacement_process,omitempty"`
+	SecondReady    *time.Time    `json:"replacement_recovery_ready_utc,omitempty"`
+	Checkpoints    []Checkpoint  `json:"checkpoints,omitempty"`
+	Cleanup        string        `json:"realm_cleanup,omitempty"`
+}
+
+type durableLogoutEvidence struct {
+	Logout        *Action        `json:"admin_logout,omitempty"`
+	Callback      *LogoutReceipt `json:"callback,omitempty"`
+	CallbackState string         `json:"callback_state"`
+	Durable       *durableLogout `json:"durable_invalidation,omitempty"`
+	Observed      *time.Time     `json:"independent_durable_read_utc,omitempty"`
 }
 
 func (e Experiment) Restart(ctx context.Context, dbURL string) (report RestartReport) {
 	root := RunPrefix + "restart-" + strings.ToLower(rand.Text())
 	f := newFixture(root)
 	report = RestartReport{SchemaVersion: 1, Scenario: "keycloak_restart_recovery", Provider: "Keycloak " + Version,
-		Realm: f.realm, Status: "inconclusive", CallbackState: "unsampled"}
+		Realm: f.realm, Status: "inconclusive", durableLogoutEvidence: durableLogoutEvidence{CallbackState: "unsampled"}}
 	p, err := newProvider(e.Config.URL)
 	if err != nil {
 		return report.fail(err.Error())
@@ -55,39 +59,18 @@ func (e Experiment) Restart(ctx context.Context, dbURL string) (report RestartRe
 	if err != nil || p.verifyVersion(ctx, admin) != nil {
 		return report.fail("could not authenticate the administrator or confirm the pinned Keycloak version")
 	}
-	rp := newRelyingParty(false)
-	path := callbackPath + "/" + root
-	listener.mux.Handle(path, rp)
-	f.callbackURL, f.controlPassword = listener.origin+path, rand.Text()
-	if err := p.create(ctx, admin, f); err != nil {
-		return report.fail("could not register the disposable realm and callback")
+	fixture, problem := e.prepareDurableFixture(ctx, p, admin, listener, f, root, []string{""})
+	if fixture.cleanup != nil {
+		defer func() { report.Cleanup = fixture.cleanup() }()
 	}
-	defer func() {
-		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), requestTimeout)
-		defer cancel()
-		status, err := p.call(cleanup, http.MethodDelete, adminPath(f.realm), admin, nil, nil)
-		report.Cleanup = "unavailable"
-		if err == nil && status == http.StatusNoContent {
-			report.Cleanup = "deleted"
-		}
-	}()
-	if err := p.discovery(ctx, f.realm); err != nil {
-		return report.fail("disposable realm discovery was unavailable")
+	if problem != "" {
+		return report.fail(problem)
 	}
-	subjects, metadata, err := e.enrollPair(ctx, p, admin, f, root)
-	if err != nil {
-		return report.fail("could not enroll two independently authenticated sessions")
-	}
-	report.Subjects = metadata
-	store := restartStore{db: e.Writer, cohort: root}
-	if err := store.seed(ctx, subjects); err != nil {
-		return report.fail("could not seed both durable sessions with PostgreSQL fsync enabled")
-	}
-	rp.persist = store.invalidate
-	rp.enroll(subjects[0].verifier, subjects[0].key, subjects[1].key)
+	subjects := fixture.subjects
+	report.Subjects = fixture.metadata
 
 	recoverRequest := resourceRequest{Op: "recover", Provider: p.base, Realm: f.realm, Cohort: root}
-	first, err := startResource(ctx, dbURL)
+	first, err := startResource(ctx, dbURL, "")
 	if err != nil {
 		return report.fail(err.Error())
 	}
@@ -102,7 +85,7 @@ func (e Experiment) Restart(ctx context.Context, dbURL string) (report RestartRe
 	if !restartStage(before, allowed, allowed, "signature_and_restored_session_valid", "signature_and_restored_session_valid") {
 		return report.fail("could not establish committed pre-logout work for both sessions")
 	}
-	if problem := e.confirmRestartLogout(ctx, &report, p, admin, rp, root, subjects); problem != "" {
+	if problem := e.confirmDurableLogout(ctx, &report.durableLogoutEvidence, fixture, p, admin, root); problem != "" {
 		return report.fail(problem)
 	}
 
@@ -119,7 +102,7 @@ func (e Experiment) Restart(ctx context.Context, dbURL string) (report RestartRe
 		return report.fail(err.Error())
 	}
 	report.Exited = utcNow()
-	second, err := startResource(ctx, dbURL)
+	second, err := startResource(ctx, dbURL, "")
 	if err != nil {
 		return report.fail(err.Error())
 	}
@@ -157,11 +140,58 @@ func (e Experiment) Restart(ctx context.Context, dbURL string) (report RestartRe
 	return report
 }
 
-func (e Experiment) confirmRestartLogout(ctx context.Context, report *RestartReport, p provider, admin string, rp *relyingParty,
-	root string, subjects []enrolledSubject) string {
+type durableFixture struct {
+	rp       *relyingParty
+	subjects []enrolledSubject
+	metadata map[string]SubjectResult
+	cleanup  func() string
+}
+
+func (e Experiment) prepareDurableFixture(ctx context.Context, p provider, admin string, listener logoutListener,
+	f fixture, root string, replicas []string) (durableFixture, string) {
+	state := durableFixture{rp: newRelyingParty(false)}
+	path := callbackPath + "/" + root
+	listener.mux.Handle(path, state.rp)
+	f.callbackURL, f.controlPassword = listener.origin+path, rand.Text()
+	if err := p.create(ctx, admin, f); err != nil {
+		return state, "could not register the disposable realm and callback"
+	}
+	state.cleanup = func() string {
+		cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), requestTimeout)
+		defer cancel()
+		status, err := p.call(cleanup, http.MethodDelete, adminPath(f.realm), admin, nil, nil)
+		if err == nil && status == http.StatusNoContent {
+			return "deleted"
+		}
+		return "unavailable"
+	}
+	if err := p.discovery(ctx, f.realm); err != nil {
+		return state, "disposable realm discovery was unavailable"
+	}
+	subjects, metadata, err := e.enrollPair(ctx, p, admin, f, root)
+	if err != nil {
+		return state, "could not enroll two independently authenticated sessions"
+	}
+	for _, replica := range replicas {
+		if err := e.setupSessionLedgers(ctx, replicaSubjects(subjects, replica)); err != nil {
+			return state, err.Error()
+		}
+	}
+	store := restartStore{db: e.Writer, cohort: root}
+	if err := store.seed(ctx, subjects); err != nil {
+		return state, "could not seed both durable sessions with PostgreSQL fsync enabled"
+	}
+	state.subjects, state.metadata = subjects, metadata
+	state.rp.persist = store.invalidate
+	state.rp.enroll(subjects[0].verifier, subjects[0].key, subjects[1].key)
+	return state, ""
+}
+
+func (e Experiment) confirmDurableLogout(ctx context.Context, report *durableLogoutEvidence, fixture durableFixture, p provider, admin, root string) string {
 	post, cancel := context.WithTimeout(ctx, callbackBudget)
 	defer cancel()
-	target, control := subjects[0], subjects[1]
+	target, control := fixture.subjects[0], fixture.subjects[1]
+	rp := fixture.rp
 	start := time.Now().UTC()
 	status, err := p.call(post, http.MethodPost, target.fixture.userPath()+"/logout", admin, nil, nil)
 	report.Logout = &Action{RequestAt: start, ReplyAt: time.Now().UTC(), HTTP: status}
@@ -188,11 +218,11 @@ func (e Experiment) confirmRestartLogout(ctx context.Context, report *RestartRep
 		return "independent database read did not confirm the target-only invalidation"
 	}
 	report.Observed = utcNow()
-	for _, subject := range subjects {
-		meta := report.Subjects[subject.role]
+	for _, subject := range fixture.subjects {
+		meta := fixture.metadata[subject.role]
 		after := p.sessions(post, admin, subject.fixture, subject.key.id)
 		meta.SessionAfter = &after
-		report.Subjects[subject.role] = meta
+		fixture.metadata[subject.role] = meta
 		if after.OriginalVisible == nil || *after.OriginalVisible != (subject.role == "control") {
 			return "provider state did not confirm target removal and control survival"
 		}
