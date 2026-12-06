@@ -23,7 +23,7 @@ import (
 const usage = `Usage: duskline <command> [options]
 
   init                           Initialize the database schema
-  experiment [--scenario revocation|expiry|cache|oidc|backchannel|restart] [--out DIR]
+  experiment [--scenario revocation|expiry|cache|oidc|backchannel|restart|replicas] [--out DIR]
                                  Run a comparison and export reports (default: revocation)
   inspect --run ID               Read an independent snapshot and judgment
   setup --mode enqueue|execution Prepare a manual fixture
@@ -44,8 +44,15 @@ func main() {
 }
 
 func run(ctx context.Context, args []string) error {
-	if len(args) == 1 && args[0] == oidclab.RestartResourceCommand {
-		return oidclab.ServeRestartResource(ctx, os.Getenv("DUSKLINE_DATABASE_URL"), os.Stdin, os.Stdout)
+	if len(args) > 0 && args[0] == oidclab.RestartResourceCommand {
+		if len(args) > 2 {
+			return errors.New("unexpected arguments to the resource process")
+		}
+		replica := ""
+		if len(args) == 2 {
+			replica = args[1]
+		}
+		return oidclab.ServeRestartResource(ctx, os.Getenv("DUSKLINE_DATABASE_URL"), replica, os.Stdin, os.Stdout)
 	}
 	if len(args) == 0 || args[0] == "help" || args[0] == "--help" || args[0] == "-h" {
 		fmt.Println(usage)
@@ -59,7 +66,7 @@ func run(ctx context.Context, args []string) error {
 	case "init":
 	case "experiment":
 		flags.StringVar(&output, "out", "results", "directory for comparison.md and comparison.json")
-		flags.StringVar(&scenario, "scenario", "revocation", "revocation, expiry, cache, oidc, backchannel, or restart")
+		flags.StringVar(&scenario, "scenario", "revocation", "revocation, expiry, cache, oidc, backchannel, restart, or replicas")
 	case "setup":
 		flags.StringVar(&mode, "mode", "", "enqueue or execution")
 	case "inspect", "worker", "revoke", "submit":
@@ -96,8 +103,12 @@ func run(ctx context.Context, args []string) error {
 	if command == "setup" && mode != string(lab.Enqueue) && mode != string(lab.Execution) {
 		return errors.New("--mode must be enqueue or execution")
 	}
-	if command == "experiment" && scenario != "revocation" && scenario != "expiry" && scenario != "cache" && scenario != "oidc" && scenario != "backchannel" && scenario != "restart" {
-		return errors.New("--scenario must be revocation, expiry, cache, oidc, backchannel, or restart")
+	if command == "experiment" {
+		switch scenario {
+		case "revocation", "expiry", "cache", "oidc", "backchannel", "restart", "replicas":
+		default:
+			return errors.New("--scenario must be revocation, expiry, cache, oidc, backchannel, restart, or replicas")
+		}
 	}
 	if os.Getenv("DUSKLINE_TRACE") == "1" {
 		exporter, err := stdouttrace.New(stdouttrace.WithWriter(os.Stderr))
@@ -120,7 +131,7 @@ func run(ctx context.Context, args []string) error {
 	if scenario == "oidc" {
 		timeout = 2 * time.Minute
 	}
-	if scenario == "backchannel" || scenario == "restart" {
+	if scenario == "backchannel" || scenario == "restart" || scenario == "replicas" {
 		timeout = 3 * time.Minute
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
@@ -142,11 +153,21 @@ func run(ctx context.Context, args []string) error {
 			return errors.New("invalid observer database configuration")
 		}
 		defer reader.Close()
-		if scenario == "oidc" || scenario == "backchannel" || scenario == "restart" {
+		if scenario == "oidc" || scenario == "backchannel" || scenario == "restart" || scenario == "replicas" {
 			e := oidclab.Experiment{Writer: pool, Reader: reader, Config: oidclab.Config{
 				URL: os.Getenv("DUSKLINE_KEYCLOAK_URL"), AdminUsername: os.Getenv("DUSKLINE_KEYCLOAK_ADMIN_USERNAME"),
 				AdminPassword: os.Getenv("DUSKLINE_KEYCLOAK_ADMIN_PASSWORD"), CallbackHost: os.Getenv("DUSKLINE_BACKCHANNEL_HOST"),
 			}}
+			if scenario == "replicas" {
+				report := e.Replicas(ctx, url)
+				if err := writeComparison(output, report.Markdown(), report); err != nil {
+					return err
+				}
+				if !report.Complete() {
+					return errors.New("replica comparison has incomplete evidence or realm cleanup; see the exported comparison")
+				}
+				return nil
+			}
 			if scenario == "restart" {
 				report := e.Restart(ctx, url)
 				if err := writeComparison(output, report.Markdown(), report); err != nil {

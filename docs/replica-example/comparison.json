@@ -1,0 +1,1073 @@
+{
+  "schema_version": 1,
+  "scenario": "keycloak_replica_logout",
+  "provider": "Keycloak 26.8.2",
+  "cases": [
+    {
+      "realm": "duskline-oidc-replicas-ub26nvoz3e2qxvsjrjhvvqmcsi",
+      "status": "complete",
+      "first_replica": "replica-a",
+      "held_replica": "replica-b",
+      "subjects": {
+        "control": {
+          "access_fingerprint_sha256_prefix": "0c1374a5fa48696500d91d09",
+          "access_expires_at_provider_utc": "2026-12-06T21:57:57Z",
+          "provider_session_before": {
+            "recorded_at_utc": "2026-12-06T21:55:57.9676538Z",
+            "online_sessions": 1,
+            "original_session_visible": true,
+            "http_status": 200
+          },
+          "provider_session_after": {
+            "recorded_at_utc": "2026-12-06T21:55:58.3176637Z",
+            "online_sessions": 1,
+            "original_session_visible": true,
+            "http_status": 200
+          }
+        },
+        "target": {
+          "access_fingerprint_sha256_prefix": "c0fbb15745ed43e752b03d22",
+          "access_expires_at_provider_utc": "2026-12-06T21:57:57Z",
+          "provider_session_before": {
+            "recorded_at_utc": "2026-12-06T21:55:57.8908117Z",
+            "online_sessions": 1,
+            "original_session_visible": true,
+            "http_status": 200
+          },
+          "provider_session_after": {
+            "recorded_at_utc": "2026-12-06T21:55:58.3096625Z",
+            "online_sessions": 0,
+            "original_session_visible": false,
+            "http_status": 200
+          }
+        }
+      },
+      "replicas": {
+        "replica-a": {
+          "process": {
+            "instance_id": "I6U3KEUQTQQVTPGTOFLIYEDRWG",
+            "pid": 11000,
+            "started_at_utc": "2026-12-06T21:55:58.0360243Z",
+            "replica_id": "replica-a"
+          },
+          "initial_view_ready_at_utc": "2026-12-06T21:55:58.0761936Z",
+          "invalidation_delivery": {
+            "coordinator_sent_at_utc": "2026-12-06T21:55:58.3176637Z",
+            "replica_receipt": {
+              "delivery_received_at_utc": "2026-12-06T21:55:58.3176637Z",
+              "local_invalidation_visible_at_utc": "2026-12-06T21:55:58.3176637Z"
+            }
+          },
+          "checkpoints": [
+            {
+              "name": "before_logout",
+              "probe_id": 0,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0c1374a5fa48696500d91d09",
+                    "started_at_utc": "2026-12-06T21:55:58.2738146Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.2738146Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.274018Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.274977Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "c0fbb15745ed43e752b03d22",
+                    "started_at_utc": "2026-12-06T21:55:58.2698133Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.2698133Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.269427Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.273598Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "one_replica_applied",
+              "probe_id": 1,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0c1374a5fa48696500d91d09",
+                    "started_at_utc": "2026-12-06T21:55:58.3186628Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.3186628Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.318721Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.319592Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "c0fbb15745ed43e752b03d22",
+                    "started_at_utc": "2026-12-06T21:55:58.3176637Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.3176637Z",
+                    "decision": {
+                      "outcome": "denied",
+                      "reason": "durable_session_invalidated"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.318326Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.318601Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": false
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both_replicas_applied",
+              "probe_id": 2,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0c1374a5fa48696500d91d09",
+                    "started_at_utc": "2026-12-06T21:55:58.3226618Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.3226618Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.322996Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.323661Z",
+                      "counter": 3,
+                      "effect_probe_ids": [
+                        0,
+                        1,
+                        2
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "c0fbb15745ed43e752b03d22",
+                    "started_at_utc": "2026-12-06T21:55:58.3216625Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.3226618Z",
+                    "decision": {
+                      "outcome": "denied",
+                      "reason": "durable_session_invalidated"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.322589Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.322851Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": false
+                  }
+                ]
+              }
+            }
+          ],
+          "ledgers": {
+            "control": {
+              "run_id": "oidc-replicas-ub26nvoz3e2qxvsjrjhvvqmcsi-control-replica-a",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:55:58.32507Z",
+                "counter": 3,
+                "effect_probe_ids": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            },
+            "target": {
+              "run_id": "oidc-replicas-ub26nvoz3e2qxvsjrjhvvqmcsi-target-replica-a",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:55:58.324967Z",
+                "counter": 1,
+                "effect_probe_ids": [
+                  0
+                ]
+              }
+            }
+          },
+          "target_observed_window": {
+            "last_observed_success": {
+              "probe_id": 0,
+              "decision_recorded_at_utc": "2026-12-06T21:55:58.2698133Z"
+            },
+            "first_confirmed_denial": {
+              "probe_id": 1,
+              "decision_recorded_at_utc": "2026-12-06T21:55:58.3176637Z"
+            }
+          }
+        },
+        "replica-b": {
+          "process": {
+            "instance_id": "EMK2VXHWXBSJX4BA3G6QXA55EP",
+            "pid": 24520,
+            "started_at_utc": "2026-12-06T21:55:58.0965935Z",
+            "replica_id": "replica-b"
+          },
+          "initial_view_ready_at_utc": "2026-12-06T21:55:58.2381169Z",
+          "invalidation_delivery": {
+            "coordinator_sent_at_utc": "2026-12-06T21:55:58.3216625Z",
+            "replica_receipt": {
+              "delivery_received_at_utc": "2026-12-06T21:55:58.3216625Z",
+              "local_invalidation_visible_at_utc": "2026-12-06T21:55:58.3216625Z"
+            }
+          },
+          "checkpoints": [
+            {
+              "name": "before_logout",
+              "probe_id": 0,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0c1374a5fa48696500d91d09",
+                    "started_at_utc": "2026-12-06T21:55:58.2778148Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.2778148Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.278627Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.279669Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "c0fbb15745ed43e752b03d22",
+                    "started_at_utc": "2026-12-06T21:55:58.2748141Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.2748141Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.275206Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.278487Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "one_replica_applied",
+              "probe_id": 1,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0c1374a5fa48696500d91d09",
+                    "started_at_utc": "2026-12-06T21:55:58.3206635Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.3206635Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.321407Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.322141Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "c0fbb15745ed43e752b03d22",
+                    "started_at_utc": "2026-12-06T21:55:58.319665Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.319665Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.320222Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.321267Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both_replicas_applied",
+              "probe_id": 2,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0c1374a5fa48696500d91d09",
+                    "started_at_utc": "2026-12-06T21:55:58.3236617Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.3236617Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.32419Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.324849Z",
+                      "counter": 3,
+                      "effect_probe_ids": [
+                        0,
+                        1,
+                        2
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "c0fbb15745ed43e752b03d22",
+                    "started_at_utc": "2026-12-06T21:55:58.3236617Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:55:58.3236617Z",
+                    "decision": {
+                      "outcome": "denied",
+                      "reason": "durable_session_invalidated"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.323803Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:55:58.324077Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": false
+                  }
+                ]
+              }
+            }
+          ],
+          "ledgers": {
+            "control": {
+              "run_id": "oidc-replicas-ub26nvoz3e2qxvsjrjhvvqmcsi-control-replica-b",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:55:58.325269Z",
+                "counter": 3,
+                "effect_probe_ids": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            },
+            "target": {
+              "run_id": "oidc-replicas-ub26nvoz3e2qxvsjrjhvvqmcsi-target-replica-b",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:55:58.325171Z",
+                "counter": 2,
+                "effect_probe_ids": [
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          "target_observed_window": {
+            "last_observed_success": {
+              "probe_id": 1,
+              "decision_recorded_at_utc": "2026-12-06T21:55:58.319665Z"
+            },
+            "first_confirmed_denial": {
+              "probe_id": 2,
+              "decision_recorded_at_utc": "2026-12-06T21:55:58.3236617Z"
+            }
+          }
+        }
+      },
+      "admin_logout": {
+        "request_at_utc": "2026-12-06T21:55:58.2788142Z",
+        "reply_at_utc": "2026-12-06T21:55:58.3022074Z",
+        "http_status": 204
+      },
+      "callback": {
+        "received_at_utc": "2026-12-06T21:55:58.2928133Z",
+        "rp_session_closed_at_utc": "2026-12-06T21:55:58.2938145Z",
+        "logout_fingerprint_sha256_prefix": "afc493cfe6b2922b377475e4",
+        "subject_role": "target",
+        "callback_http_status": 200
+      },
+      "callback_state": "verified",
+      "durable_invalidation": {
+        "callback_verified_at_utc": "2026-12-06T21:55:58.2928133Z",
+        "database_recorded_at_utc": "2026-12-06T21:55:58.294351Z",
+        "commit_acknowledged_at_utc": "2026-12-06T21:55:58.2938145Z"
+      },
+      "independent_durable_read_utc": "2026-12-06T21:55:58.3031522Z",
+      "barrier_held_at_utc": "2026-12-06T21:55:58.3176637Z",
+      "barrier_released_at_utc": "2026-12-06T21:55:58.3216625Z",
+      "both_visibility_acknowledged_at_utc": "2026-12-06T21:55:58.3216625Z",
+      "realm_cleanup": "deleted"
+    },
+    {
+      "realm": "duskline-oidc-replicas-zustr7aij5azswv7a6rkzefp6a",
+      "status": "complete",
+      "first_replica": "replica-b",
+      "held_replica": "replica-a",
+      "subjects": {
+        "control": {
+          "access_fingerprint_sha256_prefix": "0204f1e4cf6c21411f629a94",
+          "access_expires_at_provider_utc": "2026-12-06T21:58:00Z",
+          "provider_session_before": {
+            "recorded_at_utc": "2026-12-06T21:56:00.1652254Z",
+            "online_sessions": 1,
+            "original_session_visible": true,
+            "http_status": 200
+          },
+          "provider_session_after": {
+            "recorded_at_utc": "2026-12-06T21:56:00.5477396Z",
+            "online_sessions": 1,
+            "original_session_visible": true,
+            "http_status": 200
+          }
+        },
+        "target": {
+          "access_fingerprint_sha256_prefix": "47da9ab4c66c726689147b41",
+          "access_expires_at_provider_utc": "2026-12-06T21:58:00Z",
+          "provider_session_before": {
+            "recorded_at_utc": "2026-12-06T21:56:00.0673711Z",
+            "online_sessions": 1,
+            "original_session_visible": true,
+            "http_status": 200
+          },
+          "provider_session_after": {
+            "recorded_at_utc": "2026-12-06T21:56:00.539906Z",
+            "online_sessions": 0,
+            "original_session_visible": false,
+            "http_status": 200
+          }
+        }
+      },
+      "replicas": {
+        "replica-a": {
+          "process": {
+            "instance_id": "3EVVRCP53JJI4CQIG7YVDUQBUG",
+            "pid": 34620,
+            "started_at_utc": "2026-12-06T21:56:00.1949887Z",
+            "replica_id": "replica-a"
+          },
+          "initial_view_ready_at_utc": "2026-12-06T21:56:00.3367326Z",
+          "invalidation_delivery": {
+            "coordinator_sent_at_utc": "2026-12-06T21:56:00.5527012Z",
+            "replica_receipt": {
+              "delivery_received_at_utc": "2026-12-06T21:56:00.5527012Z",
+              "local_invalidation_visible_at_utc": "2026-12-06T21:56:00.5527012Z"
+            }
+          },
+          "checkpoints": [
+            {
+              "name": "before_logout",
+              "probe_id": 0,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0204f1e4cf6c21411f629a94",
+                    "started_at_utc": "2026-12-06T21:56:00.5089912Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5089912Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.509037Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.509867Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "47da9ab4c66c726689147b41",
+                    "started_at_utc": "2026-12-06T21:56:00.5053288Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5053288Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.505433Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.508873Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "one_replica_applied",
+              "probe_id": 1,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0204f1e4cf6c21411f629a94",
+                    "started_at_utc": "2026-12-06T21:56:00.549325Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.549325Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.54945Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.551132Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "47da9ab4c66c726689147b41",
+                    "started_at_utc": "2026-12-06T21:56:00.548268Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.548268Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.548312Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.549283Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both_replicas_applied",
+              "probe_id": 2,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0204f1e4cf6c21411f629a94",
+                    "started_at_utc": "2026-12-06T21:56:00.5532297Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5532297Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.553524Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.554191Z",
+                      "counter": 3,
+                      "effect_probe_ids": [
+                        0,
+                        1,
+                        2
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "47da9ab4c66c726689147b41",
+                    "started_at_utc": "2026-12-06T21:56:00.5527012Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5532297Z",
+                    "decision": {
+                      "outcome": "denied",
+                      "reason": "durable_session_invalidated"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.553103Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.553389Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": false
+                  }
+                ]
+              }
+            }
+          ],
+          "ledgers": {
+            "control": {
+              "run_id": "oidc-replicas-zustr7aij5azswv7a6rkzefp6a-control-replica-a",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:56:00.555613Z",
+                "counter": 3,
+                "effect_probe_ids": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            },
+            "target": {
+              "run_id": "oidc-replicas-zustr7aij5azswv7a6rkzefp6a-target-replica-a",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:56:00.5555Z",
+                "counter": 2,
+                "effect_probe_ids": [
+                  0,
+                  1
+                ]
+              }
+            }
+          },
+          "target_observed_window": {
+            "last_observed_success": {
+              "probe_id": 1,
+              "decision_recorded_at_utc": "2026-12-06T21:56:00.548268Z"
+            },
+            "first_confirmed_denial": {
+              "probe_id": 2,
+              "decision_recorded_at_utc": "2026-12-06T21:56:00.5532297Z"
+            }
+          }
+        },
+        "replica-b": {
+          "process": {
+            "instance_id": "MSR3EAY4GRHYNVUDOJZBVNYURK",
+            "pid": 34140,
+            "started_at_utc": "2026-12-06T21:56:00.3545764Z",
+            "replica_id": "replica-b"
+          },
+          "initial_view_ready_at_utc": "2026-12-06T21:56:00.5047459Z",
+          "invalidation_delivery": {
+            "coordinator_sent_at_utc": "2026-12-06T21:56:00.5477396Z",
+            "replica_receipt": {
+              "delivery_received_at_utc": "2026-12-06T21:56:00.5477396Z",
+              "local_invalidation_visible_at_utc": "2026-12-06T21:56:00.5477396Z"
+            }
+          },
+          "checkpoints": [
+            {
+              "name": "before_logout",
+              "probe_id": 0,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0204f1e4cf6c21411f629a94",
+                    "started_at_utc": "2026-12-06T21:56:00.5126319Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5131356Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.51304Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.514734Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "47da9ab4c66c726689147b41",
+                    "started_at_utc": "2026-12-06T21:56:00.5100196Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5100196Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.510053Z",
+                      "counter": 0,
+                      "effect_probe_ids": []
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.512904Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "one_replica_applied",
+              "probe_id": 1,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0204f1e4cf6c21411f629a94",
+                    "started_at_utc": "2026-12-06T21:56:00.5516608Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5516608Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.551875Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.552706Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "47da9ab4c66c726689147b41",
+                    "started_at_utc": "2026-12-06T21:56:00.5511192Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5511192Z",
+                    "decision": {
+                      "outcome": "denied",
+                      "reason": "durable_session_invalidated"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.55134Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.551724Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": false
+                  }
+                ]
+              }
+            },
+            {
+              "name": "both_replicas_applied",
+              "probe_id": 2,
+              "probes_by_subject": {
+                "control": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "0204f1e4cf6c21411f629a94",
+                    "started_at_utc": "2026-12-06T21:56:00.5542687Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5547795Z",
+                    "decision": {
+                      "outcome": "allowed",
+                      "reason": "signature_and_restored_session_valid"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.554681Z",
+                      "counter": 2,
+                      "effect_probe_ids": [
+                        0,
+                        1
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.555379Z",
+                      "counter": 3,
+                      "effect_probe_ids": [
+                        0,
+                        1,
+                        2
+                      ]
+                    },
+                    "observed_effect": true
+                  }
+                ],
+                "target": [
+                  {
+                    "method": "session_offline",
+                    "access_fingerprint_sha256_prefix": "47da9ab4c66c726689147b41",
+                    "started_at_utc": "2026-12-06T21:56:00.5542687Z",
+                    "decision_recorded_at_utc": "2026-12-06T21:56:00.5542687Z",
+                    "decision": {
+                      "outcome": "denied",
+                      "reason": "durable_session_invalidated"
+                    },
+                    "observer_before": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.554326Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observer_after": {
+                      "database_observed_at_utc": "2026-12-06T21:56:00.554564Z",
+                      "counter": 1,
+                      "effect_probe_ids": [
+                        0
+                      ]
+                    },
+                    "observed_effect": false
+                  }
+                ]
+              }
+            }
+          ],
+          "ledgers": {
+            "control": {
+              "run_id": "oidc-replicas-zustr7aij5azswv7a6rkzefp6a-control-replica-b",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:56:00.555831Z",
+                "counter": 3,
+                "effect_probe_ids": [
+                  0,
+                  1,
+                  2
+                ]
+              }
+            },
+            "target": {
+              "run_id": "oidc-replicas-zustr7aij5azswv7a6rkzefp6a-target-replica-b",
+              "final_observer": {
+                "database_observed_at_utc": "2026-12-06T21:56:00.555722Z",
+                "counter": 1,
+                "effect_probe_ids": [
+                  0
+                ]
+              }
+            }
+          },
+          "target_observed_window": {
+            "last_observed_success": {
+              "probe_id": 0,
+              "decision_recorded_at_utc": "2026-12-06T21:56:00.5100196Z"
+            },
+            "first_confirmed_denial": {
+              "probe_id": 1,
+              "decision_recorded_at_utc": "2026-12-06T21:56:00.5511192Z"
+            }
+          }
+        }
+      },
+      "admin_logout": {
+        "request_at_utc": "2026-12-06T21:56:00.5141423Z",
+        "reply_at_utc": "2026-12-06T21:56:00.5320309Z",
+        "http_status": 204
+      },
+      "callback": {
+        "received_at_utc": "2026-12-06T21:56:00.5244783Z",
+        "rp_session_closed_at_utc": "2026-12-06T21:56:00.5260311Z",
+        "logout_fingerprint_sha256_prefix": "a0f26bf34e499b6cc0836de6",
+        "subject_role": "target",
+        "callback_http_status": 200
+      },
+      "callback_state": "verified",
+      "durable_invalidation": {
+        "callback_verified_at_utc": "2026-12-06T21:56:00.5249865Z",
+        "database_recorded_at_utc": "2026-12-06T21:56:00.525394Z",
+        "commit_acknowledged_at_utc": "2026-12-06T21:56:00.5260311Z"
+      },
+      "independent_durable_read_utc": "2026-12-06T21:56:00.5333959Z",
+      "barrier_held_at_utc": "2026-12-06T21:56:00.5477396Z",
+      "barrier_released_at_utc": "2026-12-06T21:56:00.5527012Z",
+      "both_visibility_acknowledged_at_utc": "2026-12-06T21:56:00.5527012Z",
+      "realm_cleanup": "deleted"
+    }
+  ]
+}

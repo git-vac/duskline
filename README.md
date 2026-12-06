@@ -89,6 +89,10 @@ With a genuine Keycloak logout notification, an offline resource can deny the lo
 
 After a genuine Keycloak logout, the relying party commits the target’s invalidation to PostgreSQL before acknowledging the callback. A newly launched resource process withholds effects while recovery is unavailable. Once it loads both stored sessions, it denies the target and allows the unrelated control to commit. [Reproduce the restart](docs/restart-recovery.md) · [Measured timeline](docs/restart-example/comparison.md) · [JSON evidence](docs/restart-example/comparison.json)
 
+## Logout propagation to two replicas
+
+Two running resource processes began with the same sessions in separate local views. After one confirmed logout, the replica that applied the invalidation denied the target, while the replica whose delivery was held still committed an effect. Once both applied it, both denied the target and the unrelated control continued to commit. Reversing the held replica in a fresh realm reversed the result during the hold. [Reproduce the comparison](docs/replica-logout.md) · [Measured timeline](docs/replica-example/comparison.md) · [JSON evidence](docs/replica-example/comparison.json)
+
 ## Architecture
 
 ```mermaid
