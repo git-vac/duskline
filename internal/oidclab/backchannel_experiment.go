@@ -135,23 +135,13 @@ func (e Experiment) backchannelCase(ctx context.Context, p provider, listener lo
 	if err := p.discovery(ctx, f.realm); err != nil {
 		return result.fail("verify fixture discovery", err)
 	}
-	control := f
-	control.loginName, control.password = controlName, f.controlPassword
-	targetSubject, targetMeta, err := e.enrollSubject(ctx, p, admin, f, root, "target")
+	subjects, metadata, err := e.enrollPair(ctx, p, admin, f, root)
 	if err != nil {
-		return result.fail("enroll target online session", err)
-	}
-	controlSubject, controlMeta, err := e.enrollSubject(ctx, p, admin, control, root, "control")
-	if err != nil {
-		return result.fail("enroll unrelated online session", err)
-	}
-	if targetSubject.key.subject == controlSubject.key.subject || targetSubject.key.id == controlSubject.key.id {
-		return result.fail("establish two independent subjects and sessions", nil)
+		return result.fail("enroll fixture sessions", err)
 	}
 	result.RealmReady = utcNow()
-	result.Subjects = map[string]SubjectResult{"target": targetMeta, "control": controlMeta}
-	rp.enroll(targetSubject.verifier, targetSubject.key, controlSubject.key)
-	subjects := []enrolledSubject{targetSubject, controlSubject}
+	result.Subjects = metadata
+	rp.enroll(subjects[0].verifier, subjects[0].key, subjects[1].key)
 	before := e.checkpoint(ctx, "before_logout", 0, subjects, p, rp.view, time.Time{}, true)
 	result.Checkpoints = append(result.Checkpoints, before)
 	if !matchesCheckpoint(before, "target", offline, allowed, true) || !matchesCheckpoint(before, "target", introspection, allowed, true) ||
@@ -175,6 +165,23 @@ func (e Experiment) backchannelCase(ctx context.Context, p provider, listener lo
 		}
 	}
 	return result
+}
+
+func (e Experiment) enrollPair(ctx context.Context, p provider, admin string, f fixture, run string) ([]enrolledSubject, map[string]SubjectResult, error) {
+	control := f
+	control.loginName, control.password = controlName, f.controlPassword
+	targetSubject, targetMeta, err := e.enrollSubject(ctx, p, admin, f, run, "target")
+	if err != nil {
+		return nil, nil, fmt.Errorf("enroll target online session: %w", err)
+	}
+	controlSubject, controlMeta, err := e.enrollSubject(ctx, p, admin, control, run, "control")
+	if err != nil {
+		return nil, nil, fmt.Errorf("enroll unrelated online session: %w", err)
+	}
+	if targetSubject.key.subject == controlSubject.key.subject || targetSubject.key.id == controlSubject.key.id {
+		return nil, nil, fmt.Errorf("expected two independent subjects and sessions")
+	}
+	return []enrolledSubject{targetSubject, controlSubject}, map[string]SubjectResult{"target": targetMeta, "control": controlMeta}, nil
 }
 
 func (e Experiment) enrollSubject(ctx context.Context, p provider, admin string, f fixture, run, role string) (enrolledSubject, SubjectResult, error) {
@@ -280,7 +287,7 @@ func (e Experiment) observeLogout(ctx context.Context, r BackchannelCase, p prov
 	visibleUTC, delay := visible.UTC(), visible.Sub(receipt.monotonicAt).Milliseconds()
 	r.VisibleAt, r.ElapsedMS = &visibleUTC, &delay
 	r.Checkpoints = append(r.Checkpoints, e.checkpoint(post, "after_invalidation_visible", 3, subjects, p, rp.view, ack, true))
-	replayed, err := rp.accept(receipt.raw, time.Now())
+	replayed, err := rp.accept(post, receipt.raw, time.Now())
 	if err != nil || !replayed.duplicate || rp.view.invalidatedAt(receipt.key) != visible {
 		return r.fail("verify duplicate logout is idempotent", nil)
 	}

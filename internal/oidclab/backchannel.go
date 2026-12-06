@@ -1,6 +1,7 @@
 package oidclab
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"mime"
@@ -103,6 +104,7 @@ type logoutDelivery struct {
 	key         sessionKey
 	raw         string
 	monotonicAt time.Time
+	durable     *durableLogout
 }
 
 type receiptResult struct {
@@ -124,7 +126,10 @@ type relyingParty struct {
 	attempts     int
 	rejected     int
 	rejectReason string
+	persist      func(context.Context, sessionKey) (durableLogout, error)
 }
+
+var errLogoutPersistence = errors.New("verified logout could not be committed")
 
 func newRelyingParty(delay bool) *relyingParty {
 	return &relyingParty{closed: make(map[sessionKey]time.Time), seen: make(map[string]sessionKey), received: make(chan logoutDelivery, 2), delay: delay}
@@ -138,7 +143,7 @@ func (r *relyingParty) enroll(v verifier, target, control sessionKey) {
 	r.view = &sessionView{entries: map[sessionKey]time.Time{target: {}, control: {}}}
 }
 
-func (r *relyingParty) accept(raw string, now time.Time) (receiptResult, error) {
+func (r *relyingParty) accept(ctx context.Context, raw string, now time.Time) (receiptResult, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	claims, err := verifyLogout(r.verifier, raw, now)
@@ -156,17 +161,28 @@ func (r *relyingParty) accept(raw string, now time.Time) (receiptResult, error) 
 		}
 		return receiptResult{duplicate: true}, nil
 	}
-	r.seen[claims.ID] = key
 	if _, closed := r.closed[key]; closed {
+		r.seen[claims.ID] = key
 		return receiptResult{duplicate: true}, nil
 	}
+	var durable *durableLogout
+	if r.persist != nil {
+		verified := time.Now().UTC()
+		record, err := r.persist(ctx, key)
+		if err != nil {
+			return receiptResult{}, errLogoutPersistence
+		}
+		record.VerifiedAt = verified
+		durable = &record
+	}
+	r.seen[claims.ID] = key
 	closed := time.Now()
 	r.closed[key] = closed
 	if !r.delay {
 		r.view.invalidate(key)
 	}
 	return receiptResult{delivery: logoutDelivery{evidence: LogoutReceipt{At: now.UTC(), AcceptedAt: closed.UTC(), Fingerprint: tokenFingerprint(raw),
-		Subject: role, HTTP: http.StatusOK}, key: key, raw: raw, monotonicAt: now}}, nil
+		Subject: role, HTTP: http.StatusOK}, key: key, raw: raw, monotonicAt: now, durable: durable}}, nil
 }
 
 func (r *relyingParty) ServeHTTP(w http.ResponseWriter, req *http.Request) {
@@ -182,12 +198,18 @@ func (r *relyingParty) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	media, _, err := mime.ParseMediaType(req.Header.Get("Content-Type"))
 	req.Body = http.MaxBytesReader(w, req.Body, 32<<10)
 	if err != nil || media != "application/x-www-form-urlencoded" || req.ParseForm() != nil || len(req.PostForm["logout_token"]) != 1 {
-		r.reject(w, "malformed logout form")
+		r.reject(w, http.StatusBadRequest, "malformed logout form")
 		return
 	}
-	accepted, err := r.accept(req.PostForm.Get("logout_token"), received)
+	ctx, cancel := context.WithTimeout(req.Context(), requestTimeout)
+	defer cancel()
+	accepted, err := r.accept(ctx, req.PostForm.Get("logout_token"), received)
 	if err != nil {
-		r.reject(w, err.Error())
+		status := http.StatusBadRequest
+		if errors.Is(err, errLogoutPersistence) {
+			status = http.StatusServiceUnavailable
+		}
+		r.reject(w, status, err.Error())
 		return
 	}
 	w.WriteHeader(http.StatusOK)
@@ -196,12 +218,12 @@ func (r *relyingParty) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 }
 
-func (r *relyingParty) reject(w http.ResponseWriter, reason string) {
+func (r *relyingParty) reject(w http.ResponseWriter, status int, reason string) {
 	r.mu.Lock()
 	r.rejected++
 	r.rejectReason = reason
 	r.mu.Unlock()
-	w.WriteHeader(http.StatusBadRequest)
+	w.WriteHeader(status)
 }
 
 func (r *relyingParty) counts() (int, int, string) {

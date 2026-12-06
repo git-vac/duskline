@@ -1,9 +1,11 @@
 package oidclab
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -67,6 +69,18 @@ func TestCallbackBindsLogoutToOneEnrolledSession(t *testing.T) {
 			}
 		})
 	}
+	rp.persist = func(context.Context, sessionKey) (durableLogout, error) {
+		return durableLogout{}, errors.New("fixture store unavailable")
+	}
+	if post(valid, "logout+jwt") != http.StatusServiceUnavailable || len(rp.seen) != 0 || !rp.view.invalidatedAt(target).IsZero() {
+		t.Fatal("an uncommitted logout was acknowledged or consumed")
+	}
+	rp.persist = func(_ context.Context, key sessionKey) (durableLogout, error) {
+		if key != target {
+			t.Fatal("persistence received the wrong session")
+		}
+		return durableLogout{RecordedAt: now, CommitAck: time.Now().UTC()}, nil
+	}
 	if post(valid, "logout+jwt") != http.StatusOK {
 		t.Fatal("valid session-bound callback was rejected")
 	}
@@ -74,7 +88,10 @@ func TestCallbackBindsLogoutToOneEnrolledSession(t *testing.T) {
 	if first.IsZero() || !rp.view.invalidatedAt(control).IsZero() || len(rp.received) != 1 {
 		t.Fatal("callback did not affect exactly the target session")
 	}
-	if post(valid, "logout+jwt") != http.StatusOK || rp.view.invalidatedAt(target) != first || len(rp.received) != 1 {
+	if receipt := <-rp.received; receipt.durable == nil || !receipt.durable.RecordedAt.Equal(now) || receipt.durable.CommitAck.After(receipt.evidence.AcceptedAt) {
+		t.Fatal("callback acceptance did not record the successful commit first")
+	}
+	if post(valid, "logout+jwt") != http.StatusOK || rp.view.invalidatedAt(target) != first || len(rp.received) != 0 {
 		t.Fatal("duplicate callback produced another invalidation")
 	}
 	conflict := valid
